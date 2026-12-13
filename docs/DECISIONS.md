@@ -113,7 +113,8 @@ requires (`ml/serving`).
 - `ml/` uses a `src/hypermesh_ml` package layout; `features/ models/ training/ serving/` are kept as
   top-level folders for configs, model cards and service code as the brief lists them.
 - `docs/ENVIRONMENT.md` and `docs/BENCHMARK_PLAN.md` added (brief §12).
-- `apps/web` design tokens live in `apps/web/src/styles/tokens.css` and are mirrored in `docs/design/tokens.json`.
+- Design tokens live only in `apps/web/src/styles/tokens.css` (single source; a JSON mirror would drift).
+  `docs/design/DESIGN_SYSTEM.md` documents them and the `/design-system` page renders them.
 
 ## ADR-0012: CI cost strategy
 **Status:** Accepted (2026-12-13)

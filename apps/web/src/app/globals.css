@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Tailwind theme mapped onto HyperMesh tokens: utilities like bg-surface-1 / text-muted. */
+@theme inline {
+  --color-bg: var(--hm-bg);
+  --color-surface-1: var(--hm-surface-1);
+  --color-surface-2: var(--hm-surface-2);
+  --color-surface-3: var(--hm-surface-3);
+  --color-border: var(--hm-border);
+  --color-border-strong: var(--hm-border-strong);
+  --color-border-control: var(--hm-border-control);
+  --color-text: var(--hm-text);
+  --color-muted: var(--hm-text-muted);
+  --color-subtle: var(--hm-text-subtle);
+  --color-accent: var(--hm-accent);
+  --color-accent-hover: var(--hm-accent-hover);
+  --color-accent-fg: var(--hm-accent-fg);
+  --color-focus: var(--hm-focus);
+  --color-filled: var(--hm-status-filled);
+  --color-pending: var(--hm-status-pending);
+  --color-failed: var(--hm-status-failed);
+  --color-slashed: var(--hm-status-slashed);
+  --color-info: var(--hm-status-info);
+  --color-profit: var(--hm-profit);
+  --color-loss: var(--hm-loss);
+
+  --font-display: var(--hm-font-display);
+  --font-sans: var(--hm-font-ui);
+  --font-mono: var(--hm-font-mono);
+
+  --radius-sm: var(--hm-radius-sm);
+  --radius-md: var(--hm-radius-md);
+  --radius-lg: var(--hm-radius-lg);
+  --ease-hm: var(--hm-ease);
+}
+
+html {
+  background: var(--hm-bg);
+  color: var(--hm-text);
+  font-family: var(--hm-font-ui);
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: var(--hm-text-md);
+  line-height: 1.5;
+}
+
+/* Numbers always use tabular figures so columns don't jitter on live updates. */
+.num,
+table,
+code,
+kbd {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hm-focus);
+  outline-offset: 2px;
+  border-radius: var(--hm-radius-sm);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--hm-accent) 35%, transparent);
+}
