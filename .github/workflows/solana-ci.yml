@@ -16,6 +16,8 @@ env:
   ANCHOR_VERSION: 1.2.2
   # sha256 from the GitHub release asset digest (solana-foundation/anchor v1.2.2)
   ANCHOR_SHA256: e2c35a973bcfe476f3a89b120e99820f917229faf33d3e71f6625bd94199e741
+  # Moved out of the Agave release tarball into anza-xyz/cargo-build-sbf (crates.io), same version line.
+  CARGO_BUILD_SBF_VERSION: 4.5.0
   CARGO_TERM_COLOR: always
 jobs:
   programs:
@@ -34,6 +36,7 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
+            ~/.cargo/bin/cargo-build-sbf
             ~/.cache/solana
             contracts/solana/target
           key: solana-${{ env.AGAVE_VERSION }}-${{ hashFiles('contracts/solana/Cargo.lock') }}
@@ -52,6 +55,11 @@ jobs:
           echo "${ANCHOR_SHA256}  anchor" | sha256sum -c -
           chmod +x anchor && mkdir -p "$HOME/.local/bin" && mv anchor "$HOME/.local/bin/"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install cargo-build-sbf ${{ env.CARGO_BUILD_SBF_VERSION }} (crates.io; no longer in the Agave tarball since 4.5)
+        run: |
+          if ! cargo-build-sbf --version 2>/dev/null | grep -q "${CARGO_BUILD_SBF_VERSION}"; then
+            cargo install --locked cargo-build-sbf --version "=${CARGO_BUILD_SBF_VERSION}"
+          fi
       - run: solana --version && cargo-build-sbf --version && anchor --version
       - name: Anchor version is pinned
         run: grep -q '^anchor_version = "1.2.2"' Anchor.toml

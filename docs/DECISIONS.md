@@ -221,7 +221,10 @@ Halmos symbolic checks for "settles at most once" and solvency.
 8. **Initialization is gated on the program upgrade authority** (ProgramData), which prevents init front-running.
 9. **Program ids** are keypairs generated for this project and stored outside the repo
    (`~/.config/hypermesh/solana-keys`, mode 600). Only the public keys are committed.
-10. **Pinocchio variant**: `open` only, same instruction data, account layouts, checks and event, for a
+10. **Build tool:** since Agave 4.5.0 the release tarball no longer ships `cargo-build-sbf`. It's
+   published separately (`anza-xyz/cargo-build-sbf`, crates.io 4.5.0, verified 2026-12-13). CI installs that
+   exact version with `cargo install --locked`. The laptop keeps the 4.1.0 that came with Agave 4.1.2 (ADR-0013).
+11. **Pinocchio variant**: `open` only, same instruction data, account layouts, checks and event, for a
    CU comparison. It's not wired into the production flow (its fixture accounts are owned by itself).
 
 ## ADR-0020: Model-based stateful fuzzing instead of Trident (Phase 2)
