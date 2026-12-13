@@ -1,0 +1,35 @@
+[package]
+name = "intent_escrow"
+version = "0.1.0"
+description = "HyperMesh intent escrow with M-of-N attested settlement (Solana)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "intent_escrow"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build", "solver_registry/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { workspace = true, features = ["init-if-needed"] }
+anchor-spl.workspace = true
+solver_registry = { path = "../solver_registry", features = ["cpi"] }
+solana-keccak-hasher = "=3.1.0"
+solana-secp256k1-recover = "=3.3.1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[target.'cfg(not(target_os = "solana"))'.dependencies]
+solana-keccak-hasher = { version = "=3.1.0", features = ["sha3"] }
