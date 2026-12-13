@@ -57,7 +57,7 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Aave | aave-v3-origin v3.7.0; Balancer v3 by commit (Phase 5) |
 | Rust | 1.100.1 (rust-toolchain.toml), edition 2024 |
 | Rust crates | revm 43.0.3, alloy 2.8.0, tokio 1.54.2, crossbeam 0.8.5, rtrb 0.4.1, simd-json 0.19.0, rdkafka 0.40.0, prost 0.14.6, sqlx 0.9.1, redis 1.8.5, axum 0.8.9, proptest 1.12.0, criterion 0.8.2, tracing 0.1.44, opentelemetry 0.33.1 |
-| Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), Anchor 1.2.2 (`solana-v4` cohort), pinocchio 0.12.0 (+ pinocchio-token 0.8.0, pinocchio-system 0.7.1), LiteSVM 0.18.4, proptest 1.12.0 (model-based fuzz, ADR-0020; Trident 0.12.0 and mollusk-svm not used), Yellowstone gRPC v18.0.0 (Phase 6) |
+| Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), cargo-build-sbf 4.5.0 (separate crate since Agave 4.5; CI `cargo install`s it), Anchor 1.2.2 (`solana-v4` cohort), pinocchio 0.12.0 (+ pinocchio-token 0.8.0, pinocchio-system 0.7.1), LiteSVM 0.18.4, proptest 1.12.0 (model-based fuzz, ADR-0020; Trident 0.12.0 and mollusk-svm not used), Yellowstone gRPC v18.0.0 (Phase 6) |
 | Sui | CLI/framework testnet-v1.86.0 (docker image mysten/sui-tools:testnet-v1.86.0) |
 | Kafka | apache/kafka 4.4.0 (KRaft) |
 | TimescaleDB | timescale/timescaledb 2.32.3-pg18 |
