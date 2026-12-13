@@ -181,18 +181,35 @@ fn compute_unit_table() {
     let mut env = Env::new();
     install_pinocchio(&mut env);
 
-    // open: Anchor vs Pinocchio (fresh nonces; same order shape)
-    let o = env.order(AMOUNT);
-    let id = env.id_of(&o);
+    // open: Anchor vs Pinocchio. Both create the intent PDA with its canonical bump, and the bump
+    // search cost depends on the (random-key-derived) intent id, so one sample is not representative:
+    // measure OPEN_SAMPLES orders each and report min / median / max.
+    const OPEN_SAMPLES: usize = 64;
     let (relayer, user) = (env.relayer.insecure_clone(), env.user.insecure_clone());
-    let ix = env.ix_open(&relayer.pubkey(), &o, id, &env.user_token.clone());
-    rows.push((
-        "open (Anchor)".into(),
-        cu(env.send(&[ix], &[&relayer, &user])),
-    ));
-    let po = env.order(AMOUNT);
-    let pid = crypto::intent_id(&PINO, ORIGIN, &po);
-    rows.push(("open (Pinocchio)".into(), cu(send_pino(&mut env, &po, pid))));
+    let (mut a_cu, mut p_cu) = (vec![], vec![]);
+    let mut first = None;
+    for _ in 0..OPEN_SAMPLES {
+        let o = env.order(1_000);
+        let id = env.id_of(&o);
+        let ix = env.ix_open(&relayer.pubkey(), &o, id, &env.user_token.clone());
+        a_cu.push(cu(env.send(&[ix], &[&relayer, &user])));
+        first.get_or_insert((o, id));
+        let po = env.order(1_000);
+        let pid = crypto::intent_id(&PINO, ORIGIN, &po);
+        p_cu.push(cu(send_pino(&mut env, &po, pid)));
+    }
+    a_cu.sort_unstable();
+    p_cu.sort_unstable();
+    let med = |v: &Vec<u64>| v[v.len() / 2];
+    // min = cost when the first bump tried is valid (deterministic; each extra bump iteration adds
+    // ~1,500 CU in both programs). This is the like-for-like comparison.
+    rows.push(("open (Anchor), no extra bump search".into(), a_cu[0]));
+    rows.push(("open (Pinocchio), no extra bump search".into(), p_cu[0]));
+    println!(
+        "open CU over {OPEN_SAMPLES} orders each: Anchor min/median/max {}/{}/{}, Pinocchio {}/{}/{}",
+        a_cu[0], med(&a_cu), a_cu[OPEN_SAMPLES - 1], p_cu[0], med(&p_cu), p_cu[OPEN_SAMPLES - 1]
+    );
+    let (o, id) = first.unwrap();
 
     let solver = env.solver.insecure_clone();
     rows.push((
