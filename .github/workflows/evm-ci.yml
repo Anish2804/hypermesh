@@ -2,27 +2,62 @@ name: evm-ci
 on:
   push:
     branches: [main]
-    paths: ["contracts/evm/**", ".github/workflows/evm-ci.yml"]
+    paths: ["contracts/evm/**", ".github/workflows/evm-ci.yml", ".gitmodules"]
   pull_request:
-    paths: ["contracts/evm/**", ".github/workflows/evm-ci.yml"]
+    paths: ["contracts/evm/**", ".github/workflows/evm-ci.yml", ".gitmodules"]
   schedule: [{ cron: "17 2 * * *" }] # nightly full-depth campaign (ADR-0012)
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
 defaults: { run: { working-directory: contracts/evm } }
+env:
+  FOUNDRY_VERSION: v1.10.1
 jobs:
   forge:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # PRs run the default profile (1k fuzz); nightly/dispatch run the full `ci` profile (10k fuzz, 1k x 64 invariants).
+      # PRs: default profile (1k fuzz runs, 256x50 invariants). main/nightly/dispatch: `ci` profile
+      # (10k fuzz runs, 1k x 64 invariants), the depth reported in docs/SCORECARD.md.
       FOUNDRY_PROFILE: ${{ github.event_name == 'pull_request' && 'default' || 'ci' }}
     steps:
       - uses: actions/checkout@v7
-        with: { submodules: recursive }
+        with: { submodules: true }
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
-        with: { version: v1.10.1 }
+        with: { version: "${{ env.FOUNDRY_VERSION }}" }
       - run: forge --version
       - run: forge fmt --check
       - run: forge build --sizes
-      - run: forge test
+      - name: forge lint (deny warnings)
+        run: forge lint -D warnings src
+      - run: forge test --summary
+      - name: Gas snapshot regression check
+        run: FOUNDRY_PROFILE=gas FORGE_SNAPSHOT_CHECK=true forge test
+
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: { version: "${{ env.FOUNDRY_VERSION }}" }
+      - name: Coverage (core contracts, target >= 95% lines and branches)
+        run: |
+          FOUNDRY_PROFILE=default forge coverage --ir-minimum --no-match-coverage "(test|mocks|script)" --report summary | tee coverage.txt
+          python3 ../../scripts/check_forge_coverage.py coverage.txt 95
+      - name: Job summary
+        run: grep -E '^\| (File|src|Total)' coverage.txt >> "$GITHUB_STEP_SUMMARY"
+
+  slither:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: { version: "${{ env.FOUNDRY_VERSION }}" }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv tool install slither-analyzer==0.11.6
+      - name: Slither (fails on untriaged medium/high; triage in docs/security/slither-triage.md)
+        run: slither .

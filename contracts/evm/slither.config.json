@@ -1,0 +1,6 @@
+{
+  "filter_paths": "lib/|test/|src/mocks/",
+  "exclude_informational": true,
+  "exclude_optimization": true,
+  "fail_on": "medium"
+}
