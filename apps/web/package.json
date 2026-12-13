@@ -25,7 +25,7 @@
     "eslint-config-next": "16.5.1",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
-    "typescript": "^5"
+    "typescript": "^7"
   },
   "packageManager": "pnpm@12.29.0",
   "engines": {
