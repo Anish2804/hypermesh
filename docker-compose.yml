@@ -1,0 +1,138 @@
+# HyperMesh local stack. See docs/ENVIRONMENT.md for what runs where and why.
+#
+# Profiles (compose them: `docker compose --profile lite --profile data up -d`):
+#   lite  - default for `make up`: TimescaleDB, Redis, Anvil (fork if ETH_RPC_URL is set)
+#   data  - Kafka (KRaft, single node)                          [needed from Phase 6]
+#   sui   - Sui localnet with faucet                            [needed from Phase 3]
+#   full  - everything above
+# Solana localnet runs natively (`make svm-up`): there is no official Agave
+# validator image and the native binary is lighter than an emulated container.
+#
+# Every host port is in the 18xxx/19xxx range and every container name is
+# prefixed `hm-` so this project never collides with sibling projects.
+
+name: hypermesh
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "2" }
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:2.32.3-pg18
+    container_name: hm-timescaledb
+    profiles: [lite, full]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hypermesh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hypermesh_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-hypermesh}
+      NO_TS_TUNE: "true" # tuned explicitly below for a shared 8 GB dev box
+    command: >
+      postgres -c shared_buffers=128MB -c max_connections=60
+      -c shared_preload_libraries=timescaledb -c timescaledb.telemetry_level=off
+    ports: ["127.0.0.1:${HM_PG_PORT:-18432}:5432"]
+    volumes:
+      - hm_timescale_data:/var/lib/postgresql
+      - ./infra/timescale/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    logging: *logging
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.12.2-alpine
+    container_name: hm-redis
+    profiles: [lite, full]
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:${HM_REDIS_PORT:-18379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+    logging: *logging
+    restart: unless-stopped
+
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:v1.10.1
+    container_name: hm-anvil
+    profiles: [lite, full]
+    entrypoint: ["/bin/sh", "-c"]
+    environment:
+      ETH_RPC_URL: ${ETH_RPC_URL:-}
+      FORK_BLOCK_NUMBER: ${FORK_BLOCK_NUMBER:-}
+    # Fork mode only when the developer supplies their own RPC URL in .env.
+    # Without it Anvil runs as a plain local chain (chain id 31337) so a fresh
+    # clone still comes up. The fork block is pinned for reproducibility.
+    command:
+      - |
+        if [ -n "$$ETH_RPC_URL" ]; then
+          exec anvil --host 0.0.0.0 --port 8545 --chain-id 31337 \
+            --fork-url "$$ETH_RPC_URL" $${FORK_BLOCK_NUMBER:+--fork-block-number $$FORK_BLOCK_NUMBER} \
+            --compute-units-per-second 300 --retries 5
+        else
+          exec anvil --host 0.0.0.0 --port 8545 --chain-id 31337
+        fi
+    ports: ["127.0.0.1:${HM_ANVIL_PORT:-18545}:8545"]
+    healthcheck:
+      test: ["CMD", "cast", "chain-id", "--rpc-url", "http://127.0.0.1:8545"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    mem_limit: 768m
+    logging: *logging
+    restart: unless-stopped
+
+  kafka:
+    image: apache/kafka:4.4.0
+    container_name: hm-kafka
+    profiles: [data, full]
+    environment:
+      CLUSTER_ID: hypermesh-local-kraft-01
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:19092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://hm-kafka:19092,EXTERNAL://localhost:${HM_KAFKA_PORT:-18092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@hm-kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false" # topics are declared explicitly (pipeline/kafka)
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports: ["127.0.0.1:${HM_KAFKA_PORT:-18092}:9094"]
+    volumes: [hm_kafka_data:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+    mem_limit: 900m
+    logging: *logging
+    restart: unless-stopped
+
+  sui:
+    image: mysten/sui-tools:testnet-v1.86.0
+    container_name: hm-sui
+    profiles: [sui, full]
+    command: ["sui", "start", "--with-faucet=0.0.0.0:9123", "--force-regenesis", "--fullnode-rpc-port", "9000"]
+    environment:
+      RUST_LOG: warn
+    ports:
+      - "127.0.0.1:${HM_SUI_RPC_PORT:-19000}:9000"
+      - "127.0.0.1:${HM_SUI_FAUCET_PORT:-19123}:9123"
+    mem_limit: 1536m
+    logging: *logging
+    restart: unless-stopped
+
+volumes:
+  hm_timescale_data:
+  hm_kafka_data:

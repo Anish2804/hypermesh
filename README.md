@@ -1,0 +1,68 @@
+# HyperMesh
+
+**Intent-based multi-chain settlement across Ethereum, Solana and Sui, plus a low-latency Rust/C++
+MEV and quant engine and a real-time multi-chain data and ML pipeline.**
+
+[![evm](https://github.com/Anish2804/hypermesh/actions/workflows/evm-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/evm-ci.yml)
+[![rust](https://github.com/Anish2804/hypermesh/actions/workflows/rust-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/rust-ci.yml)
+[![solana](https://github.com/Anish2804/hypermesh/actions/workflows/solana-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/solana-ci.yml)
+[![sui](https://github.com/Anish2804/hypermesh/actions/workflows/sui-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/sui-ci.yml)
+[![cpp](https://github.com/Anish2804/hypermesh/actions/workflows/cpp-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/cpp-ci.yml)
+[![python](https://github.com/Anish2804/hypermesh/actions/workflows/python-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/python-ci.yml)
+[![web](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml)
+[![security](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml)
+
+> **Status: Phase 0 (foundation).** The repo skeleton, toolchains, local stack, CI and design system are
+> in place. **No protocol, engine or pipeline functionality is built yet**; everything below is *planned*
+> unless marked otherwise. See [docs/PLAN.md](docs/PLAN.md).
+
+## What it will do
+1. A user signs a cross-chain swap **intent** (EIP-712) on an EVM chain; funds are escrowed.
+2. A **bonded solver** fills it on Solana or Sui.
+3. An **M-of-N attester committee** verifies the fill at finality and signs; the origin chain releases
+   escrow to the solver. Past the deadline the user gets a refund; invalid fills are rejected and slashed.
+4. A **searcher** detects atomic arbitrage / non-victim backrun / liquidation opportunities from live
+   state, validates them with revm simulation and executes **only on a local mainnet fork or testnets**.
+5. A **reorg-safe pipeline** streams multi-chain events through Kafka into TimescaleDB and Redis.
+6. A deterministic **C++20 backtester**, a paper-trading engine and **ML models** (slippage, gas spikes,
+   liquidation-cascade risk) evaluated honestly against baselines.
+7. The **HyperMesh Terminal** console shows all of it live.
+
+## By the numbers
+<!-- numbers:start -->
+_No published numbers yet. Every metric is "not yet measured"; see [docs/SCORECARD.md](docs/SCORECARD.md)._
+<!-- numbers:end -->
+
+## Quickstart (Phase 0)
+Requirements: Linux or WSL2, Docker Engine, git, curl, [uv](https://docs.astral.sh/uv/), Rust (rustup).
+```bash
+git clone https://github.com/Anish2804/hypermesh && cd hypermesh
+./scripts/install-toolchains.sh   # Foundry, Sui, CMake, Ninja, clang-tidy (user space)
+cp .env.example .env              # optional: set ETH_RPC_URL to fork mainnet (read-only)
+make up                           # TimescaleDB + Redis + Anvil, waits for health, runs smoke checks
+make down
+```
+
+## Repository layout
+| Path | Contents |
+|---|---|
+| `contracts/evm` | Foundry: intents, solvers, settlement, AMM hooks, flash arb, liquidation |
+| `contracts/solana` | Anchor workspace + Pinocchio hot path |
+| `contracts/sui` | Move package: escrow, registry, orderbook + prover specs |
+| `crates/` | Rust workspace: types, ingest, normalizer, simulators, strategies, executor, risk, paper, relayer, solver, attester |
+| `cpp/backtester` | C++20 walk-forward backtester |
+| `pipeline/` | indexer, Kafka schemas, sinks, TimescaleDB migrations |
+| `ml/` | features, models, training, FastAPI serving |
+| `services/api` | Axum backend for the console |
+| `apps/web` | Next.js console (HyperMesh Terminal) |
+| `docs/` | plan, ADRs, scorecard, benchmarks, design system, security |
+
+## Ethics and safety
+- Mainnet is **read-only**. No real funds are traded.
+- Strategies are limited to atomic arbitrage, backruns of non-victim state changes and liquidations.
+  **No sandwiching or front-running of users anywhere in the code** ([ADR-0002](docs/DECISIONS.md)).
+- Settlement is **committee-attested, not trustless** ([ADR-0005](docs/DECISIONS.md)).
+- Nothing here is audited. Backtest and paper results are not a promise of returns.
+
+## License
+MIT

@@ -1,0 +1,9 @@
+# Dev-laptop friendly defaults (docs/ENVIRONMENT.md). CI overrides jobs via env.
+[build]
+jobs = 2
+
+# Linker: Rust >= 1.90 links x86_64-unknown-linux-gnu with the bundled rust-lld
+# by default, so no system lld/mold is needed (ADR-0007). Nothing to set here.
+
+[env]
+RUST_BACKTRACE = "1"

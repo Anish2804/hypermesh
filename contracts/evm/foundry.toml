@@ -1,0 +1,54 @@
+# Profiles: `local` (dev laptop, short campaigns) and `ci` (full depth, GitHub Actions).
+# Targets from the brief: fuzz >= 10,000 runs; invariants >= 1,000 runs, depth >= 50.
+
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.39"   # ADR-0003: newest 0.8.x; 0.9.0 deferred
+evm_version = "prague"    # ADR-0003: supported by Anvil, Sepolia and mainnet; v4 needs >= cancun
+via_ir = true
+optimizer = true
+optimizer_runs = 10_000
+bytecode_hash = "none"
+cbor_metadata = false
+fs_permissions = [{ access = "read", path = "./test/fixtures" }]
+gas_reports = ["*"]
+
+[profile.default.fuzz]
+runs = 1_000
+seed = "0x4859504552"     # fixed seed => reproducible failures
+
+[profile.default.invariant]
+runs = 256
+depth = 50
+fail_on_revert = false
+
+[profile.local.fuzz]
+runs = 256
+[profile.local.invariant]
+runs = 64
+depth = 15
+
+[profile.ci]
+verbosity = 2
+[profile.ci.fuzz]
+runs = 10_000
+[profile.ci.invariant]
+runs = 1_000
+depth = 64
+
+[fmt]
+line_length = 100
+tab_width = 4
+bracket_spacing = false
+int_types = "long"
+number_underscore = "thousands"
+sort_imports = true
+
+[rpc_endpoints]
+mainnet = "${ETH_RPC_URL}"
+sepolia = "${SEPOLIA_RPC_URL}"
+anvil = "http://127.0.0.1:18545"

@@ -1,0 +1,12 @@
+# gitleaks config: default rules plus an allowlist for the PUBLIC well-known Anvil dev keys
+# (mnemonic "test test ... junk"). Any other key-like string still fails the scan.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public Anvil/Hardhat development keys (no value, documented in .env.example)"
+regexes = [
+  '''0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80''',
+  '''0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d''',
+  '''hypermesh_dev_only''',
+]

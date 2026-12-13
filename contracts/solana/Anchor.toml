@@ -1,0 +1,15 @@
+# Anchor 1.2.2 workspace. Programs (intent_escrow, solver_registry, dex_router)
+# are added in Phase 2; program IDs are generated then and recorded in CLAUDE.md.
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[provider]
+cluster = "http://127.0.0.1:18899"   # `make svm-up`; devnet only at release (Phase 12)
+wallet = "~/.config/solana/id.json"
+
+[test.validator]
+url = "http://127.0.0.1:18899"

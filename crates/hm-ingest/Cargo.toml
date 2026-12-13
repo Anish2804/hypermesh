@@ -1,0 +1,14 @@
+[package]
+name = "hm-ingest"
+description = "Market-data source adapters: EVM blocks/mempool, Solana slots/accounts, CEX public L2 books."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

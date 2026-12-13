@@ -1,0 +1,43 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/*",
+    "pipeline/indexer",
+    "pipeline/consumers",
+    "services/api",
+]
+# Anchor (Solana) has its own workspace and SBF toolchain.
+exclude = ["contracts/solana"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+repository = "https://github.com/Anish2804/hypermesh"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"          # crates that need unsafe (hot path) opt out locally with an ADR
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+float_arithmetic = "allow"    # denied per-crate in settlement/money crates (ADR-0006)
+unwrap_used = "warn"
+expect_used = "warn"
+
+# Small debug info keeps the dev-laptop link step and target/ size down.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+
+# Used by `make bench` on the benchmark machine.
+[profile.bench]
+lto = "fat"
+codegen-units = 1
+debug = "line-tables-only"
