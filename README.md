@@ -12,9 +12,9 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 [![web](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml)
 [![security](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml)
 
-> **Status: Phase 0 (foundation).** The repo skeleton, toolchains, local stack, CI and design system are
-> in place. **No protocol, engine or pipeline functionality is built yet**; everything below is *planned*
-> unless marked otherwise. See [docs/PLAN.md](docs/PLAN.md).
+> **Status: Phase 1 (EVM intent core).** The Solidity escrow, solver registry and M-of-N settlement verifier
+> are implemented and tested in Foundry (unit, fuzz, invariant; see the numbers below). **Nothing is deployed**,
+> and the Solana/Sui programs, engine, pipeline and console are *planned*, not built yet. See [docs/PLAN.md](docs/PLAN.md).
 
 ## What it will do
 1. A user signs a cross-chain swap **intent** (EIP-712) on an EVM chain; funds are escrowed.
@@ -32,6 +32,11 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 <!-- numbers:start -->
 | Metric | Result | Conditions | Evidence |
 |---|---|---|---|
+| Line+branch coverage, core contracts | 99.35% lines, 100% branches (src excl. mocks) | CI, 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) (coverage job) |
+| Fuzz runs per test (CI) | 10,000 × 9 properties, 0 failures | CI, 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) (forge job, `ci` profile) |
+| Invariant runs × depth, violations | 1,000 × 64 (64,000 calls), 6 invariants, 0 violations | CI, 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) |
+| Slither + Aderyn open high/medium | 0 (Slither 0.11.6 after triage, docs/security/slither-triage.md; Aderyn retired upstream, ADR-0018) | CI, 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) (slither job) |
+| Gas per operation table + CI regression check | 9 operations in contracts/evm/snapshots/IntentEscrow.json; CI fails on drift | CI, 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) |
 | `make up` cold start, fresh clone (lite) | 41 s (images pulled, clean runner) | CI, 2026-12-13 | [e2e run 49086595462](https://github.com/Anish2804/hypermesh/actions/runs/49086595462) |
 | gitleaks findings | 0 (full history) | CI, 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) |
 | Trivy critical findings | 0 (fs scan: vuln, secret, misconfig) | CI, 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) |

@@ -7,18 +7,18 @@
 - `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
 - Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
 
-Last updated: 2026-12-13 (Phase 0).
+Last updated: 2026-12-13 (Phase 1).
 
 <!-- scorecard:table:start -->
 | ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
 |---|---|---|---|---|---|---|---|---|
-| EVM-1 | EVM | Line+branch coverage, core contracts | ≥ 95% | – | – | – | – | not yet measured |
-| EVM-2 | EVM | Line+branch coverage, overall | ≥ 90% | – | – | – | – | not yet measured |
-| EVM-3 | EVM | Fuzz runs per test (CI) | ≥ 10,000 | – | – | – | – | not yet measured |
-| EVM-4 | EVM | Invariant runs × depth, violations | ≥ 1,000 × ≥ 50, 0 | – | – | – | – | not yet measured |
+| EVM-1 | EVM | Line+branch coverage, core contracts | ≥ 95% | 99.35% lines, 100% branches (src excl. mocks) | CI | 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) (coverage job) | measured |
+| EVM-2 | EVM | Line+branch coverage, overall | ≥ 90% | 98.79% lines, 93.24% branches (all src incl. test mocks) | dev laptop | 2026-12-13 | forge coverage --ir-minimum, excluding test and script dirs | measured |
+| EVM-3 | EVM | Fuzz runs per test (CI) | ≥ 10,000 | 10,000 × 9 properties, 0 failures | CI | 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) (forge job, `ci` profile) | measured |
+| EVM-4 | EVM | Invariant runs × depth, violations | ≥ 1,000 × ≥ 50, 0 | 1,000 × 64 (64,000 calls), 6 invariants, 0 violations | CI | 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) | measured |
 | EVM-5 | EVM | Mutation score (intent/settlement) | published | – | – | – | – | not yet measured |
-| EVM-6 | EVM | Slither + Aderyn open high/medium | 0 | – | – | – | – | not yet measured |
-| EVM-7 | EVM | Gas per operation table + CI regression check | present | – | – | – | – | not yet measured |
+| EVM-6 | EVM | Slither + Aderyn open high/medium | 0 | 0 (Slither 0.11.6 after triage, docs/security/slither-triage.md; Aderyn retired upstream, ADR-0018) | CI | 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) (slither job) | measured |
+| EVM-7 | EVM | Gas per operation table + CI regression check | present | 9 operations in contracts/evm/snapshots/IntentEscrow.json; CI fails on drift | CI | 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) | measured |
 | SOL-1 | Solana | Instruction coverage with negative tests | 100% | – | – | – | – | not yet measured |
 | SOL-2 | Solana | CU per instruction, Anchor vs Pinocchio | table + % saved | – | – | – | – | not yet measured |
 | SOL-3 | Solana | Fuzz campaign (Trident or equivalent) | results published | – | – | – | – | not yet measured |
