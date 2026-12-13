@@ -1,0 +1,24 @@
+[package]
+name = "intent_escrow_pinocchio"
+version = "0.1.0"
+description = "Pinocchio implementation of the HyperMesh escrow `open` instruction (CU comparison)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+pinocchio = { workspace = true, features = ["cpi"] }
+
+[target.'cfg(target_os = "solana")'.dependencies]
+pinocchio-token = "=0.8.0"
+pinocchio-system = "=0.7.1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
