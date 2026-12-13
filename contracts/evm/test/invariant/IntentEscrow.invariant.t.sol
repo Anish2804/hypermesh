@@ -30,7 +30,9 @@ contract IntentEscrowInvariantTest is BaseTest {
     /// INV-1 Escrow solvency: the escrow holds exactly the sum of non-terminal intents.
     function invariant_escrowSolvency() public view {
         uint256 bal = usdc.balanceOf(address(escrow));
-        assertEq(escrow.escrowedBalance(address(usdc)), handler.ghostOpenSum(), "accounting != ghost");
+        assertEq(
+            escrow.escrowedBalance(address(usdc)), handler.ghostOpenSum(), "accounting != ghost"
+        );
         assertEq(bal, handler.ghostOpenSum(), "balance != open sum");
     }
 
@@ -43,8 +45,8 @@ contract IntentEscrowInvariantTest is BaseTest {
             assertLe(t, 1, "intent reached a terminal state twice");
             assertLe(handler.settledCount(id), 1, "intent settled twice");
             IIntentEscrow.Status st = escrow.intentState(id).status;
-            bool terminal = st == IIntentEscrow.Status.Settled || st == IIntentEscrow.Status.Refunded
-                || st == IIntentEscrow.Status.Cancelled;
+            bool terminal = st == IIntentEscrow.Status.Settled
+                || st == IIntentEscrow.Status.Refunded || st == IIntentEscrow.Status.Cancelled;
             assertEq(terminal ? 1 : 0, t, "status/transition mismatch");
         }
     }
@@ -76,15 +78,17 @@ contract IntentEscrowInvariantTest is BaseTest {
         uint256 activeBonds;
         uint256 n = handler.idsLength();
         for (uint256 i = 0; i < n; ++i) {
-            if (escrow.intentState(handler.ids(i)).status == IIntentEscrow.Status.Claimed) ++activeBonds;
+            if (escrow.intentState(handler.ids(i)).status == IIntentEscrow.Status.Claimed) {
+                ++activeBonds;
+            }
         }
         assertEq(totalLocked, activeBonds * BOND, "locked != active bonds");
     }
 
     /// INV-6 No fund creation or loss: every token minted is held by a known party.
     function invariant_noFundCreation() public view {
-        uint256 sum = usdc.balanceOf(address(escrow)) + usdc.balanceOf(address(registry)) + usdc.balanceOf(user)
-            + usdc.balanceOf(relayer) + usdc.balanceOf(address(handler));
+        uint256 sum = usdc.balanceOf(address(escrow)) + usdc.balanceOf(address(registry))
+            + usdc.balanceOf(user) + usdc.balanceOf(relayer) + usdc.balanceOf(address(handler));
         for (uint256 i = 0; i < handler.usersLength(); ++i) {
             sum += usdc.balanceOf(handler.users(i));
         }
@@ -98,6 +102,8 @@ contract IntentEscrowInvariantTest is BaseTest {
     function afterInvariant() external view {
         console2.log("handler calls", handler.calls(), "intents", handler.idsLength());
         console2.log("open", handler.actionCount("open"), "claim", handler.actionCount("claim"));
-        console2.log("settle", handler.actionCount("settle"), "refund", handler.actionCount("refund"));
+        console2.log(
+            "settle", handler.actionCount("settle"), "refund", handler.actionCount("refund")
+        );
     }
 }

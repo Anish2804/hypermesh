@@ -8,9 +8,12 @@ low-latency Rust/C++ MEV and quant engine and a real-time data + ML pipeline.
 Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics: docs/SCORECARD.md.
 
 ## Current status
-- **Phase 0 (Foundation): complete**, awaiting reviewer "go" for Phase 1. Gate verified: fresh clone → `make up` → smoke PASS.
-- Nothing is deployed anywhere. Only OPS-1 (dev laptop) is measured.
-- Next: Phase 1 (EVM intent core). Add forge-std + OpenZeppelin v5.7.0 as dependencies first; re-verify ERC-7683 text (ADR-0004).
+- Phase 0 (Foundation): complete, tag `phase-0-complete`.
+- **Phase 1 (EVM intent core): implemented** on `phase-1/evm-intent-core` (PR #4), awaiting CI, merge and reviewer "go".
+  IntentEscrow / SolverRegistry / SettlementVerifier in `contracts/evm/src`; specs in `docs/specs/`.
+- Nothing is deployed anywhere (contracts are only exercised in Foundry tests).
+- Next: Phase 2 (Solana Anchor programs). The intent id, Fill fields, domain ids and u64 amounts in
+  `docs/specs/intent-lifecycle.md` / `domains.md` are the cross-chain contract the Solana program must match.
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -47,7 +50,7 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 |---|---|
 | Solidity | solc 0.8.39, evm_version prague, via_ir |
 | Foundry | v1.10.1 |
-| OpenZeppelin | v5.7.0 (Phase 1) |
+| OpenZeppelin | v5.7.0 (submodule) · forge-std v1.18.0 · Permit2 @ a9f1e5cd (canonical address 0x000000000022D473030F116dDEE9F6B43aC78BA3) |
 | Uniswap v4 | v4-core v4.0.0; v4-periphery by commit (no tags) (Phase 5) |
 | Aave | aave-v3-origin v3.7.0; Balancer v3 by commit (Phase 5) |
 | Rust | 1.100.1 (rust-toolchain.toml), edition 2024 |
@@ -60,12 +63,16 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Python | 3.13 via uv; torch 2.15.0, fastapi 0.168.0, pydantic 2.14.4, onnxruntime 1.32.0, lightgbm 4.7.0, scikit-learn 1.10.0, mlflow 3.18.1, pyarrow 26.0.1, ruff 0.17.7, mypy 2.4.1, pytest 9.2.0 |
 | C++ | C++20, GCC 15.2 (laptop) + Clang in CI, CMake 4.5.1, Ninja 1.13.2, GoogleTest 1.18.0, Google Benchmark 1.10.0, clang-tidy 23.1.6 |
 | Web | Node 26 LTS (CI; laptop 22), pnpm 12.29.0, Next.js 16.5.1, React 19.3.1, Tailwind 4.3.5 |
-| Analysis | Slither 0.11.6, Aderyn 0.6.8, Halmos 0.3.3, gitleaks 8.30.1 |
+| Analysis | Slither 0.11.6 (`uv tool install`), forge lint, Halmos 0.3.3 (Phase 11), gitleaks 8.30.1. Aderyn is retired upstream (ADR-0018) |
 
 ## Gotchas
 - `sui move build` needs a client config once: `sui client --yes envs` creates `~/.sui/sui_config` (outside the repo).
 - `apps/web/AGENTS.md` is written by `next dev`; keep it committed. Read `node_modules/next/dist/docs/` before Next.js code.
 - Third-party GitHub Actions are pinned by commit SHA; first-party `actions/*` by major tag.
+
+- Foundry: `forge lint` suppressions must sit directly above the line; when Slither also needs one, wrap the
+  line in `forge-lint: disable-start/disable-end` and put the `slither-disable-next-line` comment directly above it.
+- `forge coverage` needs `--ir-minimum` (via_ir); it misattributes `pause()`/`unpause()` as uncovered.
 
 ## Commands
 ```bash
@@ -80,6 +87,9 @@ make secrets                      # gitleaks (run before every push)
 make scorecard                    # regenerate README "By the numbers" from docs/SCORECARD.md
 make bench                        # benchmark suites (per phase; publish only from benchmark machine)
 ```
+EVM (`cd contracts/evm`): `FOUNDRY_PROFILE=local forge test` (fast) · `FOUNDRY_PROFILE=ci forge test` (10k fuzz, 1k×64 invariants, ~40 s)
+· `FOUNDRY_PROFILE=gas forge test` (rewrites snapshots/IntentEscrow.json; commit intentional changes) · `forge lint -D warnings src`
+· `slither .` · `forge coverage --ir-minimum --no-match-coverage "(test|mocks|script)" --report summary`.
 Per toolchain: `cd contracts/evm && FOUNDRY_PROFILE=local forge test` · `cargo test --workspace` ·
 `cd contracts/sui && sui move test` · `cd ml && uv run pytest` · `cd apps/web && pnpm test`.
 
