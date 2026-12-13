@@ -25,3 +25,14 @@ is excluded. Missed targets are published with the real number and an explanatio
 | Backtester replay | 8 | `benchmarks/backtester` | not implemented |
 | k6 API load | 11 | `benchmarks/k6` | not implemented |
 | Chaos | 11 | `make chaos` | not implemented |
+
+## Results
+
+### OPS-1 make up cold start (dev laptop)
+- **Command:** `time make up` (lite profile: TimescaleDB, Redis, Anvil; includes the smoke checks).
+- **Machine:** dev laptop (WSL2, 4 vCPU, 4.8 GiB, Docker Engine 29.7); not a benchmark machine; unpublished.
+- **Date / SHA:** 2026-12-13; first run on the Phase 0 working tree, second on fresh clone of `12e3e80`.
+- **Results (n = 1 each):** 167 s with all three images pulled for the first time (network-bound; a Sui
+  download was running concurrently); 6 s from a fresh `git clone` with images already cached and the
+  data volume deleted first.
+- **Excluded:** toolchain installation (`scripts/install-toolchains.sh`).
