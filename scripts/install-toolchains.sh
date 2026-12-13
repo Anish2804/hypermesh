@@ -72,6 +72,6 @@ Not installed by this script (shared, global toolchains other projects on this
 machine may depend on; upgrade them yourself if you want local parity with CI):
   - Solana/Agave CLI 4.5.0  (agave-install init 4.5.0)
   - Anchor 1.2.2            (avm install 1.2.2 && avm use 1.2.2)
-  - Rust 1.99.1             (pinned by rust-toolchain.toml; rustup fetches it)
+  - Rust 1.100.1            (pinned by rust-toolchain.toml; rustup fetches it)
   - Node 26 LTS + pnpm 12.29.0
 EOF
