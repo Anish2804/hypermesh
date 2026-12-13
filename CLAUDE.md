@@ -1,0 +1,89 @@
+# CLAUDE.md: HyperMesh working notes
+
+Read this first in every session. Keep it current at the end of every phase.
+
+## What this is
+HyperMesh is an intent-based multi-chain settlement protocol (EVM / Solana / Sui) plus a
+low-latency Rust/C++ MEV and quant engine and a real-time data + ML pipeline.
+Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics: docs/SCORECARD.md.
+
+## Current status
+- **Phase 0 (Foundation): in progress** on branch `phase-0/foundation`.
+- Nothing is deployed anywhere. No metric has been measured yet.
+
+## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
+1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
+2. Strategies: atomic arbitrage, backruns of non-victim state changes, liquidations. **No sandwiching or front-running of users, anywhere, even in simulation.**
+3. No fake data: no hardcoded hashes, balances, prices, PnL, latencies. Demo data is real or labelled SEED/REPLAY.
+4. Money = integer base units / fixed point. Floats only in clearly separated stats/ML code.
+5. Never invent addresses, program IDs, ABIs or versions; verify from official sources, else record an assumption.
+6. Only Anvil/throwaway keys in `.env.example`; real keys only in gitignored `.env`. Never print or commit secrets.
+7. Laptop numbers are "dev laptop" only; public numbers come from the benchmark machine (docs/BENCHMARK_PLAN.md).
+8. Don't start phase N+1 until phase N is green, committed, scored, and the reviewer says "go".
+
+## Dev machine constraints (docs/ENVIRONMENT.md)
+8 GB laptop, WSL2 (~4.8 GiB visible, 4 vCPU), shared with two other Claude sessions.
+- Run `scripts/preflight.sh` before heavy work (Makefile does it). Stop if < 1.5 GB available.
+- Never run two heavy things at once. `CARGO_BUILD_JOBS=2`.
+- `/tmp` is a RAM-backed tmpfs (2.5 GB): never download or build large things there.
+- Never touch containers/processes/volumes not started by this project. Sibling project
+  `paycore` uses host ports 5433/6380/9092.
+
+## Ports and names (unique to this project)
+Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bound to 127.0.0.1.
+| Service | Host port |
+|---|---|
+| TimescaleDB | 18432 |
+| Redis | 18379 |
+| Anvil | 18545 |
+| Kafka (external) | 18092 |
+| Solana RPC / WS / faucet | 18899 / 18900 / 18990 (gossip 18001, dynamic 18002-18030) |
+| Sui RPC / faucet | 19000 / 19123 |
+| Reserved (later phases) | API 18080, ML serving 18081, schema registry 18085, Prometheus 18090, Grafana 18300, web 18000 |
+
+## Pinned versions (verified 2026-12-13 against registries / GitHub releases)
+| Area | Pin |
+|---|---|
+| Solidity | solc 0.8.39, evm_version prague, via_ir |
+| Foundry | v1.10.1 |
+| OpenZeppelin | v5.7.0 (Phase 1) |
+| Uniswap v4 | v4-core v4.0.0; v4-periphery by commit (no tags) (Phase 5) |
+| Aave | aave-v3-origin v3.7.0; Balancer v3 by commit (Phase 5) |
+| Rust | 1.100.1 (rust-toolchain.toml), edition 2024 |
+| Rust crates | revm 43.0.3, alloy 2.8.0, tokio 1.54.2, crossbeam 0.8.5, rtrb 0.4.1, simd-json 0.19.0, rdkafka 0.40.0, prost 0.14.6, sqlx 0.9.1, redis 1.8.5, axum 0.8.9, proptest 1.12.0, criterion 0.8.2, tracing 0.1.44, opentelemetry 0.33.1 |
+| Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), Anchor 1.2.2, pinocchio 0.12.0, LiteSVM 0.18.4, mollusk-svm 0.18.1, solana-program-test 4.5.0, Trident 0.12.0, Yellowstone gRPC v18.0.0 |
+| Sui | CLI/framework testnet-v1.86.0 (docker image mysten/sui-tools:testnet-v1.86.0) |
+| Kafka | apache/kafka 4.4.0 (KRaft) |
+| TimescaleDB | timescale/timescaledb 2.32.3-pg18 |
+| Redis | 8.12.2-alpine |
+| Python | 3.13 via uv; torch 2.15.0, fastapi 0.168.0, pydantic 2.14.4, onnxruntime 1.32.0, lightgbm 4.7.0, scikit-learn 1.10.0, mlflow 3.18.1, pyarrow 26.0.1, ruff 0.17.7, mypy 2.4.1, pytest 9.2.0 |
+| C++ | C++20, GCC 15.2 (laptop) + Clang in CI, CMake 4.5.1, Ninja 1.13.2, GoogleTest 1.18.0, Google Benchmark 1.10.0, clang-tidy 23.1.6 |
+| Web | Node 26 LTS (CI; laptop 22), pnpm 12.29.0, Next.js 16.5.1, React 19.3.1, Tailwind 4.3.5 |
+| Analysis | Slither 0.11.6, Aderyn 0.6.8, Halmos 0.3.3, gitleaks 8.30.1 |
+
+## Commands
+```bash
+./scripts/install-toolchains.sh   # user-space toolchains (no sudo)
+make help                         # all targets
+make up                           # LITE stack: timescaledb + redis + anvil, waits healthy, runs smoke checks
+make up-data / make up-sui        # add Kafka / Sui localnet only when a phase needs them
+make svm-up / make svm-down       # native solana-test-validator on 18899
+make down                         # stop this project's containers (volumes kept)
+make lint / make test             # fast checks / unit tests at local depth
+make secrets                      # gitleaks (run before every push)
+make scorecard                    # regenerate README "By the numbers" from docs/SCORECARD.md
+make bench                        # benchmark suites (per phase; publish only from benchmark machine)
+```
+Per toolchain: `cd contracts/evm && FOUNDRY_PROFILE=local forge test` · `cargo test --workspace` ·
+`cd contracts/sui && sui move test` · `cd ml && uv run pytest` · `cd apps/web && pnpm test`.
+
+## Repo map
+contracts/{evm,solana,sui} · crates/hm-* (Rust workspace) · cpp/backtester · pipeline/{indexer,kafka,consumers,migrations}
+· ml/ · services/api (Axum) · apps/web (Next.js) · infra/ · benchmarks/ · docs/ · scripts/
+
+## Conventions
+- Conventional commits; one logical change per commit; branch `phase-N/topic`; PR to main; tag `phase-N-complete`.
+- Never force-push main. Run `make lint` + `make secrets` before pushing.
+- Every non-obvious choice → ADR in docs/DECISIONS.md. Every metric → docs/SCORECARD.md with source + conditions.
+- Errors: typed (thiserror in libs), no `unwrap()` outside tests. Solidity: custom errors, NatSpec on externals.
+- UI: tokens only (apps/web/src/styles/tokens.css); every number labelled LIVE TESTNET / SIMULATED / REPLAY / BACKTEST.

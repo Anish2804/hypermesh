@@ -1,0 +1,159 @@
+# Architecture Decision Records
+
+Format: context → decision → alternatives → trade-offs. Status: Accepted / Proposed / Superseded.
+New ADRs are appended; superseded ones are kept and marked.
+
+---
+
+## ADR-0001: Execution scope: mainnet is read-only
+**Status:** Accepted (2026-12-13)
+**Context:** The project demonstrates MEV, trading and settlement skills. Real-fund execution would add
+financial, legal and ethical risk and isn't needed to prove engineering quality.
+**Decision:** Mainnet is used only for data ingestion (read-only RPC/WebSocket, public CEX feeds).
+Execution targets are restricted to: local mainnet fork (Anvil), Sepolia, Solana localnet/devnet, Sui
+localnet/testnet. Executor code refuses to sign for chain ids other than an explicit allowlist
+(31337, 11155111, and the Solana/Sui test clusters); the check is unit-tested (Phase 7).
+**Alternatives:** Small mainnet budget for "realism": rejected (real money, real victims, ToS risk).
+**Trade-offs:** No real inclusion/competition data. Fork results are labelled SIMULATED, testnet results LIVE TESTNET.
+
+## ADR-0002: Strategy ethics: no sandwiching or front-running of users
+**Status:** Accepted (2026-12-13)
+**Decision:** Allowed strategies: (1) atomic cross-DEX / cyclic arbitrage, (2) backruns of non-victim
+state changes (e.g. oracle updates or swaps that already executed and left a cross-pool gap; the
+strategy only acts *after* the triggering transaction), (3) liquidations of unhealthy lending positions.
+Forbidden everywhere, including in simulation, tests, research notes and the backtester: sandwiching,
+front-running or any ordering *ahead of* a user transaction to worsen its execution, JIT-liquidity
+attacks on user swaps, and censorship. Code review rejects any bundle builder that places a searcher tx
+before a third-party pending tx. A unit test in `hm-executor` asserts bundles never contain a foreign
+tx followed by ours touching the same pool in a sandwich pattern (Phase 7).
+**Trade-offs:** Smaller opportunity set; this is deliberate.
+
+## ADR-0003: Solidity 0.8.39, evm_version prague, via_ir
+**Status:** Accepted (2026-12-13)
+**Context:** The brief says 0.8.28 "verify current versions". As of 2026-12-13 the latest is 0.9.0
+(new major, breaking) and the latest 0.8.x is 0.8.39, supported by Foundry v1.10.1.
+**Decision:** Our contracts use `pragma solidity 0.8.39` (exact). 0.9.0 is deferred until OpenZeppelin
+v5.x and Uniswap v4 dependencies support it. Third-party sources compile with their own pinned pragmas
+via Foundry's multi-version support. `evm_version = prague` (Uniswap v4 needs ≥ cancun for transient
+storage; prague is supported by Anvil, Sepolia and mainnet).
+**Alternatives:** 0.8.28 (older, misses fixes); 0.9.0 (ecosystem not ready).
+
+## ADR-0004: Order format: ERC-7683-aligned, not claimed compliant
+**Status:** Accepted (2026-12-13; re-verify at Phase 1 start)
+**Context:** The ERC-7683 text on ethereum/ERCs (read 2026-12-13) is **Draft**, `requires: 7930`
+(interoperable addresses), and was rewritten around a resolver/step model (`IResolver.resolve`,
+`Call` steps, variable roles, payments). Most secondary sources still describe the earlier
+`IOriginSettler` / `GaslessCrossChainOrder` interface, which is no longer in the spec.
+**Decision:** HyperMesh defines its own EIP-712 order (chainId, escrow, nonce, deadline, input/output,
+destination chain + ERC-7930-style destination address, minOutput, exclusivity) and ships an
+`IResolver`-style adapter that maps our order into the 7683 resolved-order shape. Docs say
+"ERC-7683-aligned (Draft spec as of <date>)", never "compliant".
+**Trade-offs:** No plug-in interoperability with existing 7683 fillers until the spec stabilizes.
+
+## ADR-0005: Trust model: M-of-N attestation committee behind a messaging adapter
+**Status:** Accepted (2026-12-13)
+**Decision:** Destination-chain fills are attested by an M-of-N committee of independent attester nodes
+(separate secp256k1 keys) that each verify the fill at finality before signing a domain-separated message
+(origin chainId, escrow address, intentId, destination chain, destination tx reference, output amount,
+recipient). `SettlementVerifier` checks the signatures. Committee rotation is timelocked. This is a
+**trusted-committee model for testnet**, not trustless; it is stated in README, THREAT_MODEL and UI.
+Messaging sits behind an `IMessagingAdapter` so Hyperlane / Wormhole / LayerZero / CCIP can be added
+(whichever has verified testnet support for all three chains) as an extension ADR.
+**Alternatives:** Light clients (out of scope per brief); a messaging protocol from day one (none
+verified yet for EVM + Solana + Sui testnets with our flow; revisit in Phase 4).
+
+## ADR-0006: Money representation
+**Status:** Accepted (2026-12-13)
+**Decision:** Balances, amounts, prices and PnL use integer base units (`uint256` in Solidity, `u64`/`u128`
+in Move/Solana, `u128`/`U256`/fixed-point `i128` in Rust, `int64` ticks + scale in C++). Floats are
+allowed only in statistics/ML code in clearly separated modules (`hm-paper` analytics, `ml/`,
+backtester analytics), never in settlement or execution paths. Settlement crates enable
+`clippy::float_arithmetic = deny`.
+
+## ADR-0007: Rust 1.100.1, edition 2024, default rust-lld linker
+**Status:** Accepted (2026-12-13)
+**Decision:** Pin Rust 1.100.1 (current stable) via `rust-toolchain.toml`. The brief asks for lld/mold;
+since Rust 1.90, `x86_64-unknown-linux-gnu` links with the bundled `rust-lld` by default, so no system
+linker (which would need sudo on the laptop) is required. `CARGO_BUILD_JOBS=2` and
+`debug = "line-tables-only"` keep laptop memory and disk use low. sccache is not added yet (would add
+a daemon on a memory-constrained box; revisit if build times hurt).
+**Correction:** the Phase 0 proposal listed Rust 1.99.1 (the laptop's active stable). The registry check
+on 2026-12-13 showed 1.100.1 is current stable, so we pin that.
+
+## ADR-0008: Compose profiles; Solana validator runs natively
+**Status:** Accepted (2026-12-13)
+**Context:** Dev laptop: ~4.8 GiB visible to WSL, shared with two other sessions. Running Anvil +
+solana-test-validator + Sui localnet + Kafka + TimescaleDB together needs ~5–6 GB.
+**Decision:** Profiles `lite` (TimescaleDB, Redis, Anvil; the `make up` default), `data` (Kafka),
+`sui` (Sui localnet), `full` (all). Each service has a `mem_limit`. Solana's validator runs natively
+(`make svm-up`) because there's no official Agave container image and the native binary avoids an
+extra layer. Host ports are 18xxx/19xxx, bound to 127.0.0.1, container prefix `hm-`, project name
+`hypermesh`. The schema registry is added to `data` in Phase 6.
+**Trade-offs:** `docker compose up` alone starts nothing (all services are profiled), so `make up` is the entrypoint.
+
+## ADR-0009: Python 3.13 for ML
+**Status:** Accepted (2026-12-13)
+**Decision:** `requires-python = ">=3.13,<3.14"`, managed by uv. torch 2.15 ships 3.14 wheels, but 3.13 has
+the widest coverage across the rest of the ML/serving stack (onnxruntime, lightgbm, mlflow). Re-evaluate
+at Phase 9.
+
+## ADR-0010: Console backend in Rust (Axum); ML serving stays FastAPI
+**Status:** Accepted (2026-12-13)
+**Decision:** `services/api` is an Axum service in the Rust workspace: it shares `hm-types` with the
+relayer/indexer, avoids a second serialization contract, and makes the p95 < 100 ms cached target easier.
+Typed OpenAPI via `utoipa` (verify version at Phase 10). The ML inference service stays FastAPI as the brief
+requires (`ml/serving`).
+**Alternatives:** FastAPI for both (one fewer language for the API, but duplicated domain types).
+
+## ADR-0011: Repo structure deviations from brief §3
+**Status:** Accepted (2026-12-13)
+- `scripts/` added (installer, preflight, smoke, scorecard).
+- `pipeline/indexer`, `pipeline/consumers`, `services/api` are members of the root Cargo workspace
+  (crates `hm-indexer`, `hm-consumers`, `hm-api`). `contracts/solana` is excluded (own Anchor workspace).
+- `ml/` uses a `src/hypermesh_ml` package layout; `features/ models/ training/ serving/` are kept as
+  top-level folders for configs, model cards and service code as the brief lists them.
+- `docs/ENVIRONMENT.md` and `docs/BENCHMARK_PLAN.md` added (brief §12).
+- `apps/web` design tokens live in `apps/web/src/styles/tokens.css` and are mirrored in `docs/design/tokens.json`.
+
+## ADR-0012: CI cost strategy
+**Status:** Accepted (2026-12-13)
+**Decision:** Each workflow is path-filtered and uses `concurrency` to cancel superseded runs. PR/push runs
+do the fast path (fmt, lint, build, unit tests at modest depth). Full-depth fuzz/invariants, coverage,
+mutation, sanitizers matrix and Lighthouse run on `schedule` (nightly) and `workflow_dispatch`. This keeps
+a private repo within free Actions minutes; numbers in SCORECARD reference the run that produced them.
+
+## ADR-0013: Shared global toolchains are not modified on the laptop
+**Status:** Accepted (2026-12-13)
+**Decision:** The laptop has Solana CLI 4.1.2 and Node 22 installed globally and shared with sibling
+projects. We don't upgrade them; CI pins Agave 4.5.0 and Node 26 LTS. Anything version-sensitive is
+verified in CI. The installer only adds missing user-space tools (Sui, CMake, Ninja, clang-tidy/format).
+
+## ADR-0014: Clang toolchain only in CI
+**Status:** Accepted (2026-12-13)
+**Decision:** No sudo on the laptop → no system Clang. Locally: GCC 15.2 + clang-tidy/clang-format
+from PyPI wheels. CI builds the backtester with both GCC and Clang and runs ASan/UBSan and TSan.
+
+## ADR-0015: Fork execution demo uses labelled, induced state when no organic opportunity exists
+**Status:** Proposed (needs reviewer approval before Phase 5/7)
+**Context:** At a pinned mainnet block, organic cross-DEX arbitrage and liquidatable Aave positions are
+rare (competition removes them). Faking detection would violate the no-fake-data rule.
+**Proposal:** (1) Always report the detector's real results on historical fork windows (precision/recall vs
+a brute-force oracle), including "0 profitable opportunities" if that's the truth. (2) For the execution
+demo, create the opportunity on the fork with a labelled test-account action (a large swap from an Anvil
+account, or an oracle price override for liquidation), then detect, simulate and execute it. UI badges it
+SIMULATED · INDUCED STATE.
+
+---
+
+## Open assumptions (verify at the phase noted)
+| # | Assumption | Verify in | Fallback |
+|---|---|---|---|
+| A1 | Flashbots Sepolia relay (`relay-sepolia.flashbots.net`) accepts signed `eth_sendBundle`; a forum report shows signature errors | 7 | local `eth_callBundle` simulation + documented gap |
+| A2 | Jito block engine exists on testnet, not devnet | 7 | bundle format implemented + unit-tested; live only on testnet |
+| A3 | Trident 0.12.0 supports Anchor 1.2.x | 2 | cargo-fuzz harness over LiteSVM |
+| A4 | Move Prover is no longer bundled with the Sui CLI; the external sui-prover is the current path | 3 | publish which specs run; Move unit/property tests for the rest |
+| A5 | Orca Whirlpool (or another CLMM) is usable on devnet / clonable to localnet | 2/5 | localnet with cloned mainnet accounts |
+| A6 | DeepBook v3 (or another DEX) available on Sui testnet | 3 | our own orderbook module as the venue |
+| A7 | Uniswap v4 PoolManager deployment on Sepolia | 5 | fork tests against the mainnet PoolManager |
+| A8 | Free public RPC offers no reliable mainnet pending-tx stream | 6/7 | fork mempool + any public WS that allows it; documented |
+| A9 | Schema registry choice (Karapace vs Confluent Schema Registry; licence trade-off) | 6 | ADR at Phase 6 |

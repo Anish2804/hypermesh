@@ -1,0 +1,14 @@
+[package]
+name = "hm-relayer"
+description = "Cross-chain relayer: watches intents and fills, collects attestations, submits settlement."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

@@ -1,0 +1,43 @@
+[project]
+name = "hypermesh-ml"
+version = "0.0.0"
+description = "HyperMesh ML: slippage, gas-spike and liquidation-cascade models plus FastAPI serving."
+requires-python = ">=3.13,<3.14"
+license = "MIT"
+dependencies = []   # torch/fastapi/lightgbm etc. are added in Phase 9 with pinned versions
+
+[dependency-groups]
+dev = [
+  "ruff==0.17.7",
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hypermesh_ml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF", "PL", "PT", "DTZ"]
+ignore = ["S101"]  # asserts are fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --cov=hypermesh_ml --cov-report=term-missing"

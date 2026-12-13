@@ -1,0 +1,74 @@
+# HyperMesh scorecard
+
+**Real measurements only.** Targets come from the brief (§10.5); a target is not a result.
+- `Source`: `CI` (GitHub Actions run), `bench` (benchmark machine, docs/BENCHMARK_PLAN.md), `dev laptop`.
+- `dev laptop` numbers are never published in the README or resume bullets (`make scorecard` skips them).
+  Latency/throughput/load numbers are publishable only from `bench`.
+- `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
+- Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
+
+Last updated: 2026-12-13 (Phase 0).
+
+<!-- scorecard:table:start -->
+| ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
+|---|---|---|---|---|---|---|---|---|
+| EVM-1 | EVM | Line+branch coverage, core contracts | ≥ 95% | – | – | – | – | not yet measured |
+| EVM-2 | EVM | Line+branch coverage, overall | ≥ 90% | – | – | – | – | not yet measured |
+| EVM-3 | EVM | Fuzz runs per test (CI) | ≥ 10,000 | – | – | – | – | not yet measured |
+| EVM-4 | EVM | Invariant runs × depth, violations | ≥ 1,000 × ≥ 50, 0 | – | – | – | – | not yet measured |
+| EVM-5 | EVM | Mutation score (intent/settlement) | published | – | – | – | – | not yet measured |
+| EVM-6 | EVM | Slither + Aderyn open high/medium | 0 | – | – | – | – | not yet measured |
+| EVM-7 | EVM | Gas per operation table + CI regression check | present | – | – | – | – | not yet measured |
+| SOL-1 | Solana | Instruction coverage with negative tests | 100% | – | – | – | – | not yet measured |
+| SOL-2 | Solana | CU per instruction, Anchor vs Pinocchio | table + % saved | – | – | – | – | not yet measured |
+| SOL-3 | Solana | Fuzz campaign (Trident or equivalent) | results published | – | – | – | – | not yet measured |
+| SUI-1 | Sui | Move test coverage | report | – | – | – | – | not yet measured |
+| SUI-2 | Sui | Prover specs verified / total | honest list | – | – | – | – | not yet measured |
+| XC-1 | Cross-chain | Intent→settlement latency p50/p95, EVM→Solana (testnet) | measured | – | – | – | – | not yet measured |
+| XC-2 | Cross-chain | Intent→settlement latency p50/p95, EVM→Sui (testnet) | measured | – | – | – | – | not yet measured |
+| XC-3 | Cross-chain | Success rate over ≥ 200 scripted intents with faults | measured | – | – | – | – | not yet measured |
+| XC-4 | Cross-chain | Invalid-fill rejection over ≥ 100 adversarial cases | 100% | – | – | – | – | not yet measured |
+| XC-5 | Cross-chain | Refund correctness | 100% | – | – | – | – | not yet measured |
+| XC-6 | Cross-chain | Lost / double-settled intents in failure drills | 0 | – | – | – | – | not yet measured |
+| LL-1 | Engine | Normalizer throughput per core (compact msgs) | ≥ 500k msg/s | – | – | – | – | not yet measured |
+| LL-2 | Engine | Tick-to-normalized latency p50/p99/p99.9 | measured | – | – | – | – | not yet measured |
+| LL-3 | Engine | Tick-to-decision p99 (single-pool arb check) | < 1 ms | – | – | – | – | not yet measured |
+| LL-4 | Engine | Opportunity→simulated bundle p50/p95; sims/s/core | measured | – | – | – | – | not yet measured |
+| LL-5 | Engine | Hot-path heap allocations after warmup | 0 | – | – | – | – | not yet measured |
+| LL-6 | Engine | Ring-buffer stress message loss | 0 or counted policy | – | – | – | – | not yet measured |
+| LL-7 | Engine | Differential pool-math cases matching on-chain (v2/v3) | ≥ 10,000, exact | – | – | – | – | not yet measured |
+| LL-8 | Engine | Detector precision/recall vs brute-force oracle | measured | – | – | – | – | not yet measured |
+| BT-1 | Backtester | Replay throughput, single thread | ≥ 1M events/s | – | – | – | – | not yet measured |
+| BT-2 | Backtester | Determinism: identical hash across runs | ≥ 10 runs | – | – | – | – | not yet measured |
+| BT-3 | Backtester | C++ vs Python reference match | within tolerance | – | – | – | – | not yet measured |
+| BT-4 | Backtester | Sanitizers (ASan/UBSan/TSan) | clean | – | – | – | – | not yet measured |
+| BT-5 | Backtester | Core line coverage | ≥ 85% | – | – | – | – | not yet measured |
+| DP-1 | Pipeline | Sustained ingest throughput | ≥ 50k events/s | – | – | – | – | not yet measured |
+| DP-2 | Pipeline | Chain event → TimescaleDB p95 | < 500 ms | – | – | – | – | not yet measured |
+| DP-3 | Pipeline | Chain event → Redis p95 | < 100 ms | – | – | – | – | not yet measured |
+| DP-4 | Pipeline | Reorg replay duplicates / gaps | 0 / 0 | – | – | – | – | not yet measured |
+| DP-5 | Pipeline | Consumer crash/resume loss | 0 | – | – | – | – | not yet measured |
+| DP-6 | Pipeline | Dashboard query p95 (continuous aggregates) | < 100 ms | – | – | – | – | not yet measured |
+| DP-7 | Pipeline | Backfill speed (blocks or slots/s) | measured | – | – | – | – | not yet measured |
+| ML-1 | ML | Slippage model vs baseline (held-out window) | reported honestly | – | – | – | – | not yet measured |
+| ML-2 | ML | Gas-spike classifier vs baseline (AUC/Brier/calibration) | reported honestly | – | – | – | – | not yet measured |
+| ML-3 | ML | Liquidation-cascade indicator vs baseline | reported honestly | – | – | – | – | not yet measured |
+| ML-4 | ML | Inference p95, single sample, CPU | < 20 ms | – | – | – | – | not yet measured |
+| QA-1 | Quality | Rust coverage, non-hot-path crates | ≥ 80% | – | – | – | – | not yet measured |
+| QA-2 | Quality | Python coverage (ML/serving) | ≥ 85% | – | – | – | – | not yet measured |
+| QA-3 | Quality | Frontend coverage | ≥ 80% | – | – | – | – | not yet measured |
+| API-1 | API | p95 uncached / cached under k6 | < 300 ms / < 100 ms | – | – | – | – | not yet measured |
+| API-2 | API | Error rate under k6 | < 0.1% | – | – | – | – | not yet measured |
+| FE-1 | Frontend | Lighthouse mobile Perf / A11y / BP / SEO | ≥ 95 / 100 / ≥ 95 / ≥ 90 | – | – | – | – | not yet measured |
+| FE-2 | Frontend | LCP / INP / CLS | < 1.8 s / < 150 ms / < 0.02 | – | – | – | – | not yet measured |
+| FE-3 | Frontend | Initial route JS (gz) | ≤ 150 KB | – | – | – | – | not yet measured |
+| FE-4 | Frontend | axe violations on key pages | 0 | – | – | – | – | not yet measured |
+| OPS-1 | Ops | `make up` cold start, fresh clone (lite) | < 10 min | – | – | – | – | not yet measured |
+| OPS-2 | Ops | gitleaks findings | 0 | – | – | – | – | not yet measured |
+| OPS-3 | Ops | Trivy critical findings | 0 | – | – | – | – | not yet measured |
+| OPS-4 | Ops | Chaos suite data loss / recovery time | 0 / documented | – | – | – | – | not yet measured |
+| OPS-5 | Ops | CI total wall time (fast path) | documented | – | – | – | – | not yet measured |
+<!-- scorecard:table:end -->
+
+## Phase diffs
+Each phase appends the before/after diff of the table above.

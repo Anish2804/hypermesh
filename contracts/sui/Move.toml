@@ -1,0 +1,10 @@
+[package]
+name = "hypermesh"
+edition = "2024"
+license = "MIT"
+
+# The Sui framework, MoveStdlib and system packages are implicit dependencies
+# for the pinned CLI (testnet-v1.86.0); nothing to declare here.
+
+[addresses]
+hypermesh = "0x0"
