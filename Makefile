@@ -61,10 +61,11 @@ svm-down: ## Stop the solana-test-validator started by svm-up (only that pid)
 	@if [ -f .local/solana-validator.pid ]; then kill $$(cat .local/solana-validator.pid) && rm .local/solana-validator.pid; fi
 
 # ---------------------------------------------------------------- quality
-.PHONY: fmt lint test test-evm test-rust test-cpp test-python test-web test-sui
+.PHONY: fmt lint test test-evm test-rust test-solana build-solana test-cpp test-python test-web test-sui
 fmt: ## Format all code
 	forge fmt --root contracts/evm
 	cargo fmt --all
+	cd contracts/solana && cargo fmt --all
 	cd ml && uv run ruff format .
 	cd apps/web && pnpm exec prettier --write . --log-level warn
 
@@ -72,10 +73,11 @@ lint: ## Lint all code (same checks as CI fast path)
 	forge fmt --root contracts/evm --check
 	cargo fmt --all -- --check
 	cargo clippy --workspace --all-targets -- -D warnings
+	cd contracts/solana && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 	cd ml && uv run ruff check . && uv run ruff format --check . && uv run mypy
 	cd apps/web && pnpm lint && pnpm typecheck
 
-test: test-evm test-rust test-cpp test-python test-sui test-web ## Run all unit tests (sequentially, local depth)
+test: test-evm test-rust test-solana test-cpp test-python test-sui test-web ## Run all unit tests (sequentially, local depth)
 
 test-evm: ## Foundry tests (FOUNDRY_PROFILE=local: short fuzz; CI uses profile ci)
 	@$(PREFLIGHT) "forge test"
@@ -84,6 +86,15 @@ test-evm: ## Foundry tests (FOUNDRY_PROFILE=local: short fuzz; CI uses profile c
 test-rust: ## Rust workspace tests
 	@$(PREFLIGHT) "cargo test"
 	cargo test --workspace
+
+build-solana: ## Build the SBF programs (2 Anchor + 1 Pinocchio) into contracts/solana/target/deploy
+	@$(PREFLIGHT) "cargo build-sbf"
+	cd contracts/solana && for m in programs/solver_registry programs/intent_escrow pinocchio/intent_escrow_pinocchio; do \
+	  cargo build-sbf --manifest-path $$m/Cargo.toml --sbf-out-dir target/deploy || exit 1; done
+
+test-solana: build-solana ## Solana LiteSVM tests (64 stateful-fuzz cases locally; CI 256/1,000)
+	@$(PREFLIGHT) "cargo test (solana)"
+	cd contracts/solana && cargo test -p hm-solana-tests
 
 test-cpp: ## C++ backtester tests
 	@$(PREFLIGHT) "cmake build"
