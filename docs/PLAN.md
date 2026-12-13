@@ -6,7 +6,7 @@ tag `phase-N-complete` pushed, and the reviewer has said **"go"** for the next p
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done.
 
-## Phase 0: Foundation `[~]`
+## Phase 0: Foundation `[x]` (pending reviewer "go")
 - [x] Monorepo skeleton per brief §3 (deviations recorded as ADRs)
 - [x] CLAUDE.md, PLAN, DECISIONS, SCORECARD, ENVIRONMENT, BENCHMARK_PLAN, BENCHMARKS
 - [x] Toolchain installer (user space) and pinned versions

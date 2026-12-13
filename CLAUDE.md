@@ -8,8 +8,9 @@ low-latency Rust/C++ MEV and quant engine and a real-time data + ML pipeline.
 Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics: docs/SCORECARD.md.
 
 ## Current status
-- **Phase 0 (Foundation): in progress** on branch `phase-0/foundation`.
-- Nothing is deployed anywhere. No metric has been measured yet.
+- **Phase 0 (Foundation): complete**, awaiting reviewer "go" for Phase 1. Gate verified: fresh clone → `make up` → smoke PASS.
+- Nothing is deployed anywhere. Only OPS-1 (dev laptop) is measured.
+- Next: Phase 1 (EVM intent core). Add forge-std + OpenZeppelin v5.7.0 as dependencies first; re-verify ERC-7683 text (ADR-0004).
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -60,6 +61,11 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | C++ | C++20, GCC 15.2 (laptop) + Clang in CI, CMake 4.5.1, Ninja 1.13.2, GoogleTest 1.18.0, Google Benchmark 1.10.0, clang-tidy 23.1.6 |
 | Web | Node 26 LTS (CI; laptop 22), pnpm 12.29.0, Next.js 16.5.1, React 19.3.1, Tailwind 4.3.5 |
 | Analysis | Slither 0.11.6, Aderyn 0.6.8, Halmos 0.3.3, gitleaks 8.30.1 |
+
+## Gotchas
+- `sui move build` needs a client config once: `sui client --yes envs` creates `~/.sui/sui_config` (outside the repo).
+- `apps/web/AGENTS.md` is written by `next dev`; keep it committed. Read `node_modules/next/dist/docs/` before Next.js code.
+- Third-party GitHub Actions are pinned by commit SHA; first-party `actions/*` by major tag.
 
 ## Commands
 ```bash
