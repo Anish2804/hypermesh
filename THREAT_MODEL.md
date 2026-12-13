@@ -1,6 +1,7 @@
 # Threat model (STRIDE)
 
-> Status: Phase 0 skeleton. Each threat gets a mitigation **and** either a test that proves it or an
+> Status: Phase 1: T1–T7 have EVM mitigations with tests (✅). Others are filled in as their phase lands.
+> Previously: Phase 0 skeleton. Each threat gets a mitigation **and** either a test that proves it or an
 > explicitly accepted residual risk, filled in during the phase that builds the component.
 
 Assets: escrowed user funds; solver bonds; attester keys; searcher keys (fork/test funds only);
@@ -10,13 +11,13 @@ origin chain; external RPC / CEX feeds ↔ ingest; Kafka ↔ sinks; API ↔ brow
 
 | # | Threat | STRIDE | Component | Mitigation (planned) | Test / residual risk | Phase |
 |---|---|---|---|---|---|---|
-| T1 | Cross-chain / cross-intent attestation replay | Spoofing, Tampering | SettlementVerifier | Domain separation: chainId, escrow, intentId, dest chain, nonce, deadline in every signed message; settle-once state | invariant + fuzz tests | 1, 4 |
-| T2 | Attester collusion / key compromise | Spoofing | Committee | M-of-N threshold, separate keys, timelocked rotation | residual: majority collusion can steal (documented) | 1, 4 |
-| T3 | Malicious solver: wrong amount/recipient, late fill | Tampering | Solver / attester | Attesters check fill against intent at finality; objective slashing | adversarial E2E cases | 4 |
-| T4 | Double-claim of one fill for two intents | Spoofing | Verifier | Fill reference bound to intentId; consumed-fill set | E2E duplicate fill test | 4 |
-| T5 | Bond evasion (withdraw during active intent) | Repudiation | SolverRegistry | Per-intent bond lock + withdrawal cooldown | invariant: bond conservation | 1 |
-| T6 | Front-running of intents / solver griefing | Tampering, DoS | IntentEscrow | Exclusivity window, bonded acceptance, deadline refund | unit + fuzz | 1 |
-| T7 | Signature malleability / EIP-712 mistakes | Spoofing | IntentEscrow | OZ ECDSA (low-s), typed hash tests vs reference vectors | fuzz | 1 |
+| T1 | Cross-chain / cross-intent attestation replay | Spoofing, Tampering | SettlementVerifier, IntentEscrow | EIP-712 domain binds chainId + verifier; Fill binds escrow, intentId, solver, destination tx; intent can't leave a terminal state | ✅ EVM: `test_settle_rejectsAttestationFor{AnotherIntent,AnotherEscrow}`, `test_settle_rejectsAttestationSignedForAnotherChain`, INV-4 (64k invariant calls) | 1 (EVM) · 4 (cross-chain) |
+| T2 | Attester collusion / key compromise | Spoofing | SettlementVerifier | Strict-majority M-of-N (2t > n enforced), sorted unique signers, timelocked rotation (≥ 1 h, 2 d in tests) | ✅ minority: `test_settle_minorityCompromiseCannotSettle`, `testFuzz_attesterSubsets`, `test_rotation_timelockFlow`. **Residual:** a colluding majority can attest a fake fill (trusted-committee model, ADR-0005) | 1, 4 |
+| T3 | Malicious solver: wrong amount/recipient/token, late fill | Tampering | IntentEscrow, SolverRegistry | Terms checked against attested fill; attested violations slash the bond to the user | ✅ EVM: `test_settle_rejectsEachTermViolation`, `test_reportInvalidFill_slashesAndRefunds`, `testFuzz_fillTermsBoundary`; attester-side verification in Phase 4 | 1, 4 |
+| T4 | Double-claim of a fill / double settlement | Spoofing | IntentEscrow | Fill bound to intentId + solver; one terminal transition per intent | ✅ `test_settle_rejectsDuplicateSettlement`, INV-2. Not slashable (revert), see docs/specs/slashing.md | 1 |
+| T5 | Bond evasion (withdraw during active intent) | Repudiation | SolverRegistry | Locked bond excluded from withdrawable stake; cooldown; pending withdrawals not bondable | ✅ `test_requestWithdrawal_cannotTouchLockedBond`, INV-5 | 1 |
+| T6 | Front-running of intents / claim griefing | Tampering, DoS | IntentEscrow | Optional `exclusiveSolver`; a griefing claimer must lock a bond and is slashed on timeout; user can't cancel after a claim (protects solvers) | ✅ `test_claim_exclusiveSolver`, `test_refund_claimedSlashesAfterGrace`. **Residual:** an open (non-exclusive) intent can be claimed by a bonded griefer, delaying the user until deadline + grace (compensated by the bond) | 1 |
+| T7 | Signature malleability / EIP-712 mistakes / tampered orders | Spoofing | IntentEscrow, Verifier | OZ ECDSA (low-s, length checks), ERC-1271 support, independent digest recomputation in tests, Permit2 witness binding | ✅ `testFuzz_highSRejected`, `testFuzz_tamperedOrderRejected`, `test_open_intentIdIsEip712DigestBoundToChainAndEscrow`, `test_openWithPermit2_revertsWhenWitnessDiffers` | 1 |
 | T8 | Stale / forged price input | Tampering | Strategies, hooks | Sequence numbers, staleness bounds, multi-source checks | unit | 5, 7 |
 | T9 | Flash-loan manipulation of hooks / oracles | Tampering | v4 hooks | TWAP over manipulable spot, bounded fees | fork tests | 5 |
 | T10 | Hook permission misconfiguration | Elevation | v4 hooks | Address-bit permission checks in tests | unit | 5 |
@@ -29,3 +30,5 @@ origin chain; external RPC / CEX feeds ↔ ingest; Kafka ↔ sinks; API ↔ brow
 | T17 | ML data poisoning / drift | Tampering | ML | Input validation, drift monitor, fallback to baseline | drift alert test | 9 |
 | T18 | Backtest overfitting / look-ahead | Repudiation | Backtester | Walk-forward, no-look-ahead tests, deflated Sharpe | tests | 8 |
 | T19 | Secret leakage via repo or logs | Info disclosure | All | gitleaks in CI, `.gitignore`, structured logging without secrets | security.yml | 0 |
+
+Additional Phase 1 threat: **fee-on-transfer / rebasing input tokens** breaking solvency. Mitigated by the token allow-list and an exact balance-delta check (✅ `test_open_rejectsFeeOnTransferToken`).

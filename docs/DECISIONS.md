@@ -158,3 +158,44 @@ SIMULATED · INDUCED STATE.
 | A7 | Uniswap v4 PoolManager deployment on Sepolia | 5 | fork tests against the mainnet PoolManager |
 | A8 | Free public RPC offers no reliable mainnet pending-tx stream | 6/7 | fork mempool + any public WS that allows it; documented |
 | A9 | Schema registry choice (Karapace vs Confluent Schema Registry; licence trade-off) | 6 | ADR at Phase 6 |
+
+---
+
+## ADR-0016: Intent core design choices (Phase 1)
+**Status:** Accepted (2026-12-13)
+1. **Claim step with bond lock.** A solver must `claim` (lock a bond) before it can be paid. This makes
+   "failed to fill after accepting" objectively slashable and binds the payee: the attested fill must
+   name the claiming solver. Alternative: open settlement to any filler (no accountability for timeouts).
+2. **Cancel only before a claim.** The brief allows cancelling "before a fill is attested"; we are
+   stricter. Once a solver has claimed, it may already be paying out on the destination, so a user
+   cancel would let users grief solvers. After a claim the user's exits are refund (deadline + grace,
+   with the solver's bond as compensation) or a reported invalid fill.
+3. **Settlement grace window** (`settlementGrace`, 10 min–7 days; 1 h in tests). A fill made before
+   `fillDeadline` can still be settled during the grace period, so a timely solver doesn't lose a race against
+   `refund` while attestations are collected.
+4. **Slashed bonds go to the affected user**, not a treasury: objective harm, direct compensation.
+5. **Double-claim attempts revert and aren't slashed** (a revert can't carry a state change). See
+   docs/specs/slashing.md.
+6. **Stored state is minimal** (status + solver); callers pass the full order (emitted in `IntentOpened`),
+   and the escrow re-derives the id. Cheaper storage; relayers and indexers already need the order.
+7. **Input tokens are allow-listed** and transfers are balance-delta checked (rejects fee-on-transfer and
+   rebasing tokens that would break solvency).
+8. **ERC-7683 resolver adapter deferred to Phase 4** (SDK/relayer work), per ADR-0004. Re-read on
+   2026-12-13: the spec is still Draft with the resolver/step model.
+
+## ADR-0017: Lint and static-analysis exclusions
+**Status:** Accepted (2026-12-13)
+`forge lint` excludes `block-timestamp` and `require-revert-in-loop` project-wide: deadlines are
+time-based by design (validator skew of seconds is irrelevant for minute-to-day windows), and fail-fast
+reverts in signature loops are intended. Slither findings are triaged one by one in
+docs/security/slither-triage.md with inline suppressions; CI fails on any untriaged medium/high finding.
+
+## ADR-0018: Aderyn is retired; replaced by Slither + forge lint (re-evaluate in Phase 11)
+**Status:** Accepted (2026-12-13)
+**Context:** The brief requires Slither + Aderyn. On 2026-12-13 the official Aderyn v0.6.8 installer
+prints "Aderyn has been retired and is no longer maintained. Official CLI installation and update
+downloads have been withdrawn". No binaries are published, and there's no crates.io package.
+**Decision:** Use Slither 0.11.6 (CI-gated) plus Foundry's built-in `forge lint` with `-D warnings`
+(CI-gated) as the second analyzer. In Phase 11, evaluate a maintained third analyzer (e.g. Wake) and
+Halmos symbolic checks for "settles at most once" and solvency.
+**Rejected:** building the retired Aderyn from source (unmaintained detectors give false assurance).
