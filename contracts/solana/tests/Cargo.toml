@@ -1,0 +1,29 @@
+[package]
+name = "hm-solana-tests"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "LiteSVM integration, negative, stateful-fuzz and CU tests for the HyperMesh Solana programs"
+
+[dependencies]
+litesvm.workspace = true
+anchor-lang.workspace = true
+intent_escrow = { path = "../programs/intent_escrow", features = ["no-entrypoint"] }
+solver_registry = { path = "../programs/solver_registry", features = ["no-entrypoint"] }
+solana-keypair = "3.1.2"
+solana-signer = "3.0.1"
+solana-transaction = "4.1.5"
+solana-transaction-error = "3"
+solana-instruction = "~3.5.0"
+solana-instruction-error = "2"
+solana-clock = "~3.2.0"
+solana-program-pack = "3"
+solana-system-interface = "3.2.0"
+solana-sdk-ids = "3"
+spl-token-interface = "3.0.0"
+k256 = { version = "=0.13.4", features = ["ecdsa"] }
+
+[dev-dependencies]
+intent_escrow_pinocchio = { path = "../pinocchio/intent_escrow_pinocchio" }
+proptest.workspace = true
