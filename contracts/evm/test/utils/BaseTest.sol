@@ -5,7 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {ISignatureTransfer} from "permit2/src/interfaces/ISignatureTransfer.sol";
 
 import {IntentEscrow} from "../../src/intents/IntentEscrow.sol";
-import {IntentTypes, Order, Fill} from "../../src/libraries/IntentTypes.sol";
+import {Fill, IntentTypes, Order} from "../../src/libraries/IntentTypes.sol";
 import {MockERC20} from "../../src/mocks/MockERC20.sol";
 import {SettlementVerifier} from "../../src/settlement/SettlementVerifier.sol";
 import {SolverRegistry} from "../../src/solvers/SolverRegistry.sol";
@@ -17,7 +17,7 @@ abstract contract BaseTest is Test {
     uint64 internal constant SOLANA_DEVNET = 1002;
     uint64 internal constant SUI_TESTNET = 2002;
 
-    uint128 internal constant MIN_STAKE = 1_000e6;
+    uint128 internal constant MIN_STAKE = 1000e6;
     uint128 internal constant BOND = 100e6;
     uint64 internal constant COOLDOWN = 3 days;
     uint64 internal constant ROTATION_DELAY = 2 days;
@@ -118,7 +118,7 @@ abstract contract BaseTest is Test {
     }
 
     function _defaultOrder() internal view returns (Order memory) {
-        return _order(1_000e6, 1);
+        return _order(1000e6, 1);
     }
 
     function _orderStructHash(Order memory o) internal pure returns (bytes32) {
@@ -140,7 +140,11 @@ abstract contract BaseTest is Test {
         );
     }
 
-    function _toTypedDigest(bytes32 domainSeparator, bytes32 structHash) internal pure returns (bytes32) {
+    function _toTypedDigest(bytes32 domainSeparator, bytes32 structHash)
+        internal
+        pure
+        returns (bytes32)
+    {
         return keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));
     }
 
@@ -151,8 +155,13 @@ abstract contract BaseTest is Test {
     }
 
     /// Permit2 PermitWitnessTransferFrom signature, built independently from the Permit2 spec.
-    function _signPermit2(uint256 pk, Order memory o, address spender) internal view returns (bytes memory) {
-        bytes32 tokenPermissionsTypehash = keccak256("TokenPermissions(address token,uint256 amount)");
+    function _signPermit2(uint256 pk, Order memory o, address spender)
+        internal
+        view
+        returns (bytes memory)
+    {
+        bytes32 tokenPermissionsTypehash =
+            keccak256("TokenPermissions(address token,uint256 amount)");
         bytes32 typehash = keccak256(
             abi.encodePacked(
                 "PermitWitnessTransferFrom(TokenPermissions permitted,address spender,uint256 nonce,uint256 deadline,",

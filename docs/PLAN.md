@@ -6,7 +6,7 @@ tag `phase-N-complete` pushed, and the reviewer has said **"go"** for the next p
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done.
 
-## Phase 0: Foundation `[x]` (pending reviewer "go")
+## Phase 0: Foundation `[x]` (tag phase-0-complete)
 - [x] Monorepo skeleton per brief §3 (deviations recorded as ADRs)
 - [x] CLAUDE.md, PLAN, DECISIONS, SCORECARD, ENVIRONMENT, BENCHMARK_PLAN, BENCHMARKS
 - [x] Toolchain installer (user space) and pinned versions
@@ -16,7 +16,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done.
 - **Gate:** fresh clone → `make up` brings the lite stack up healthy and `scripts/smoke.sh lite`
   passes, verified locally and in CI (`e2e.yml` job `stack-smoke`). Every toolchain builds its empty scaffold.
 
-## Phase 1: EVM intent core `[ ]`
+## Phase 1: EVM intent core `[x]` (pending CI, merge and reviewer "go")
 IntentEscrow (EIP-712 orders, Permit2 funding, states Open/Filled/Refunded/Cancelled), SolverRegistry
 (stake, per-intent bond, cooldown, reputation, objective slashing), SettlementVerifier (M-of-N
 domain-separated attestations, timelocked committee rotation), mocks.

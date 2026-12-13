@@ -8,7 +8,8 @@ import {SettlementVerifier} from "../../src/settlement/SettlementVerifier.sol";
 import {BaseTest} from "../utils/BaseTest.sol";
 
 contract IntentEscrowFuzzTest is BaseTest {
-    uint256 internal constant SECP256K1_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
+    uint256 internal constant SECP256K1_N =
+        0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
 
     /// Full happy path for any amount: user → escrow → solver, nothing created or lost.
     function testFuzz_openClaimSettle_conservesFunds(uint256 amount, uint64 extraOut) public {
@@ -20,7 +21,9 @@ contract IntentEscrowFuzzTest is BaseTest {
 
         bytes32 id = _openAndClaim(o);
         Fill memory f = _fill(id, o, solver);
-        f.outputAmount = uint64(bound(uint256(o.minOutputAmount) + extraOut, o.minOutputAmount, type(uint64).max));
+        f.outputAmount = uint64(
+            bound(uint256(o.minOutputAmount) + extraOut, o.minOutputAmount, type(uint64).max)
+        );
         escrow.settle(o, f, _attest(f, THRESHOLD));
 
         assertEq(usdc.balanceOf(user), userBefore - amount);
@@ -34,7 +37,9 @@ contract IntentEscrowFuzzTest is BaseTest {
         openOffset = uint64(bound(openOffset, 0, 30 days));
         fillOffset = uint64(bound(fillOffset, 0, 30 days));
         Order memory o = _defaultOrder();
-        o.openDeadline = openInPast ? uint64(block.timestamp - 1 - (openOffset % 1 days)) : uint64(block.timestamp + openOffset);
+        o.openDeadline = openInPast
+            ? uint64(block.timestamp - 1 - (openOffset % 1 days))
+            : uint64(block.timestamp + openOffset);
         o.fillDeadline = uint64(block.timestamp + fillOffset);
 
         bool openOk = !openInPast;
@@ -42,9 +47,13 @@ contract IntentEscrowFuzzTest is BaseTest {
         bytes memory sig = _signOrder(userPk, o);
         vm.prank(relayer);
         if (!openOk) {
-            vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.OpenDeadlinePassed.selector, o.openDeadline));
+            vm.expectRevert(
+                abi.encodeWithSelector(IIntentEscrow.OpenDeadlinePassed.selector, o.openDeadline)
+            );
         } else if (!fillOk) {
-            vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.InvalidFillDeadline.selector, o.fillDeadline));
+            vm.expectRevert(
+                abi.encodeWithSelector(IIntentEscrow.InvalidFillDeadline.selector, o.fillDeadline)
+            );
         }
         escrow.open(o, sig);
     }
@@ -56,7 +65,11 @@ contract IntentEscrowFuzzTest is BaseTest {
         warpBy = bound(warpBy, 0, 3 hours);
         vm.warp(block.timestamp + warpBy);
         if (block.timestamp <= o.fillDeadline) {
-            vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.RefundNotYetAvailable.selector, o.fillDeadline + 1));
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    IIntentEscrow.RefundNotYetAvailable.selector, o.fillDeadline + 1
+                )
+            );
             escrow.refund(o);
         } else {
             escrow.refund(o);
@@ -72,7 +85,9 @@ contract IntentEscrowFuzzTest is BaseTest {
         vm.warp(block.timestamp + warpBy);
         uint64 availableAt = o.fillDeadline + GRACE + 1;
         if (block.timestamp < availableAt) {
-            vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.RefundNotYetAvailable.selector, availableAt));
+            vm.expectRevert(
+                abi.encodeWithSelector(IIntentEscrow.RefundNotYetAvailable.selector, availableAt)
+            );
         }
         escrow.refund(o);
     }
@@ -95,7 +110,11 @@ contract IntentEscrowFuzzTest is BaseTest {
         }
         bytes[] memory sigs = _attestWith(f, pks, k, verifier.domainSeparator());
         if (k < THRESHOLD) {
-            vm.expectRevert(abi.encodeWithSelector(ISettlementVerifier.InsufficientSignatures.selector, k, THRESHOLD));
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    ISettlementVerifier.InsufficientSignatures.selector, k, THRESHOLD
+                )
+            );
         }
         escrow.settle(o, f, sigs);
     }
@@ -108,7 +127,8 @@ contract IntentEscrowFuzzTest is BaseTest {
         Fill memory f = _fill(id, o, solver);
         bytes[] memory sigs = _attest(f, THRESHOLD);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(attesterPks[which], verifier.fillDigest(f));
-        sigs[which] = abi.encodePacked(r, bytes32(SECP256K1_N - uint256(s)), v == 27 ? uint8(28) : uint8(27));
+        sigs[which] =
+            abi.encodePacked(r, bytes32(SECP256K1_N - uint256(s)), v == 27 ? uint8(28) : uint8(27));
         vm.expectRevert();
         escrow.settle(o, f, sigs);
     }
@@ -131,7 +151,9 @@ contract IntentEscrowFuzzTest is BaseTest {
     }
 
     /// The fill-terms boundary: exactly one of settle / reportInvalidFill succeeds for any fill.
-    function testFuzz_fillTermsBoundary(uint64 outAmount, uint64 tsOffset, bool wrongRecipient) public {
+    function testFuzz_fillTermsBoundary(uint64 outAmount, uint64 tsOffset, bool wrongRecipient)
+        public
+    {
         Order memory o = _defaultOrder();
         bytes32 id = _openAndClaim(o);
         Fill memory f = _fill(id, o, solver);
@@ -140,7 +162,8 @@ contract IntentEscrowFuzzTest is BaseTest {
         if (wrongRecipient) f.recipient = keccak256("wrong");
         bytes[] memory sigs = _attest(f, THRESHOLD);
 
-        bool valid = outAmount >= o.minOutputAmount && f.fillTimestamp <= o.fillDeadline && !wrongRecipient;
+        bool valid =
+            outAmount >= o.minOutputAmount && f.fillTimestamp <= o.fillDeadline && !wrongRecipient;
         if (valid) {
             vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.FillMatchesOrder.selector, id));
             escrow.reportInvalidFill(o, f, sigs);

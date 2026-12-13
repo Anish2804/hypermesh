@@ -99,10 +99,13 @@ contract IntentHandler is Test {
         currentTime += bound(dt, 1, 2 hours);
     }
 
-    function open(uint256 userSeed, uint256 amount, uint256 nonce, bool viaPermit2, uint256 fillWindow)
-        external
-        step("open")
-    {
+    function open(
+        uint256 userSeed,
+        uint256 amount,
+        uint256 nonce,
+        bool viaPermit2,
+        uint256 fillWindow
+    ) external step("open") {
         uint256 ui = userSeed % users.length;
         amount = bound(amount, 1, 100_000e6);
         Order memory o = Order({
@@ -168,7 +171,9 @@ contract IntentHandler is Test {
         IntentEscrow.IntentState memory st = escrow.intentState(ids[idx]);
         if (st.status != IIntentEscrow.Status.Claimed) return;
         Fill memory f = _fillFor(idx, st.solver);
-        f.outputAmount = uint64(bound(uint256(o.minOutputAmount) + extraOut, o.minOutputAmount, type(uint64).max));
+        f.outputAmount = uint64(
+            bound(uint256(o.minOutputAmount) + extraOut, o.minOutputAmount, type(uint64).max)
+        );
         f.fillTimestamp = uint64(bound(block.timestamp, 0, o.fillDeadline));
         try escrow.settle(o, f, _attest(f, threshold)) {
             ghostOpenSum -= o.inputAmount;
@@ -221,7 +226,9 @@ contract IntentHandler is Test {
         Order memory o = orders[idx];
         IIntentEscrow.Status before = escrow.intentState(ids[idx]).status;
         try escrow.refund(o) {
-            uint256 earliest = before == IIntentEscrow.Status.Claimed ? o.fillDeadline + grace + 1 : o.fillDeadline + 1;
+            uint256 earliest = before == IIntentEscrow.Status.Claimed
+                ? o.fillDeadline + grace + 1
+                : o.fillDeadline + 1;
             if (block.timestamp < earliest) refundedTooEarly = true;
             ghostOpenSum -= o.inputAmount;
             ++terminalTransitions[ids[idx]];
@@ -297,7 +304,8 @@ contract IntentHandler is Test {
     }
 
     function _signOrder(uint256 pk, Order memory o) internal view returns (bytes memory) {
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, _digest(escrow.domainSeparator(), _orderHash(o)));
+        (uint8 v, bytes32 r, bytes32 s) =
+            vm.sign(pk, _digest(escrow.domainSeparator(), _orderHash(o)));
         return abi.encodePacked(r, s, v);
     }
 
@@ -312,7 +320,11 @@ contract IntentHandler is Test {
             abi.encode(
                 typehash,
                 keccak256(
-                    abi.encode(keccak256("TokenPermissions(address token,uint256 amount)"), o.inputToken, o.inputAmount)
+                    abi.encode(
+                        keccak256("TokenPermissions(address token,uint256 amount)"),
+                        o.inputToken,
+                        o.inputAmount
+                    )
                 ),
                 address(escrow),
                 o.nonce,
@@ -320,7 +332,8 @@ contract IntentHandler is Test {
                 _orderHash(o)
             )
         );
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, _digest(permit2.DOMAIN_SEPARATOR(), structHash));
+        (uint8 v, bytes32 r, bytes32 s) =
+            vm.sign(pk, _digest(permit2.DOMAIN_SEPARATOR(), structHash));
         return abi.encodePacked(r, s, v);
     }
 

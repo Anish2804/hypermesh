@@ -10,7 +10,8 @@ import {SettlementVerifier} from "../../src/settlement/SettlementVerifier.sol";
 import {BaseTest} from "../utils/BaseTest.sol";
 
 contract SettlementVerifierTest is BaseTest {
-    uint256 internal constant SECP256K1_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
+    uint256 internal constant SECP256K1_N =
+        0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
 
     function _sampleFill() internal view returns (Fill memory) {
         Order memory o = _defaultOrder();
@@ -150,7 +151,9 @@ contract SettlementVerifierTest is BaseTest {
         _makeAttesters(3, "next");
         address[] memory next = attesters;
 
-        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, address(this)));
+        vm.expectRevert(
+            abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, address(this))
+        );
         verifier.proposeCommittee(next, 2);
 
         vm.prank(owner);
@@ -162,7 +165,9 @@ contract SettlementVerifierTest is BaseTest {
         vm.expectRevert(ISettlementVerifier.PendingCommitteeExists.selector);
         verifier.proposeCommittee(next, 2);
 
-        vm.expectRevert(abi.encodeWithSelector(ISettlementVerifier.TimelockNotElapsed.selector, eta));
+        vm.expectRevert(
+            abi.encodeWithSelector(ISettlementVerifier.TimelockNotElapsed.selector, eta)
+        );
         verifier.executeCommittee();
 
         vm.warp(eta);

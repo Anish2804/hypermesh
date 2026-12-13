@@ -27,7 +27,9 @@ contract SolverRegistryTest is BaseTest {
 
     function test_bindEscrow_onceOnlyByOwner() public {
         SolverRegistry r = new SolverRegistry(owner, usdc, MIN_STAKE, BOND, COOLDOWN);
-        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, address(this)));
+        vm.expectRevert(
+            abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, address(this))
+        );
         r.bindEscrow(address(1));
         vm.startPrank(owner);
         vm.expectRevert(ISolverRegistry.ZeroAddress.selector);
@@ -54,7 +56,11 @@ contract SolverRegistryTest is BaseTest {
         usdc.mint(s, MIN_STAKE);
         vm.startPrank(s);
         usdc.approve(address(registry), type(uint256).max);
-        vm.expectRevert(abi.encodeWithSelector(ISolverRegistry.StakeBelowMinimum.selector, MIN_STAKE - 1, MIN_STAKE));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ISolverRegistry.StakeBelowMinimum.selector, MIN_STAKE - 1, MIN_STAKE
+            )
+        );
         registry.register(MIN_STAKE - 1);
         registry.register(MIN_STAKE);
         vm.expectRevert(ISolverRegistry.AlreadyRegistered.selector);
@@ -84,7 +90,9 @@ contract SolverRegistryTest is BaseTest {
         assertEq(registry.solverInfo(solver).pendingWithdrawal, MIN_STAKE);
         assertEq(registry.solverInfo(solver).withdrawableAt, readyAt);
 
-        vm.expectRevert(abi.encodeWithSelector(ISolverRegistry.WithdrawalNotReady.selector, readyAt));
+        vm.expectRevert(
+            abi.encodeWithSelector(ISolverRegistry.WithdrawalNotReady.selector, readyAt)
+        );
         registry.withdraw();
         vm.warp(readyAt);
         uint256 before = usdc.balanceOf(solver);
@@ -100,7 +108,9 @@ contract SolverRegistryTest is BaseTest {
         registry.lockBond(solver, ID);
         uint128 free = MIN_STAKE * 2 - BOND;
         vm.prank(solver);
-        vm.expectRevert(abi.encodeWithSelector(ISolverRegistry.InsufficientFreeStake.selector, free, free + 1));
+        vm.expectRevert(
+            abi.encodeWithSelector(ISolverRegistry.InsufficientFreeStake.selector, free, free + 1)
+        );
         registry.requestWithdrawal(free + 1);
         vm.prank(makeAddr("nobody"));
         vm.expectRevert(ISolverRegistry.NotRegistered.selector);
@@ -134,7 +144,8 @@ contract SolverRegistryTest is BaseTest {
 
         vm.expectRevert(ISolverRegistry.ZeroAddress.selector);
         registry.slash(ID2, address(0), ISolverRegistry.SlashReason.InvalidFill);
-        (address s2, uint256 a2) = registry.slash(ID2, user, ISolverRegistry.SlashReason.InvalidFill);
+        (address s2, uint256 a2) =
+            registry.slash(ID2, user, ISolverRegistry.SlashReason.InvalidFill);
         assertEq(s2, solver);
         assertEq(a2, BOND);
         vm.expectRevert(abi.encodeWithSelector(ISolverRegistry.NoBond.selector, ID2));
@@ -159,7 +170,9 @@ contract SolverRegistryTest is BaseTest {
         assertFalse(registry.canClaim(solver));
         vm.prank(address(escrow));
         vm.expectRevert(
-            abi.encodeWithSelector(ISolverRegistry.StakeBelowMinimum.selector, MIN_STAKE - 1, MIN_STAKE)
+            abi.encodeWithSelector(
+                ISolverRegistry.StakeBelowMinimum.selector, MIN_STAKE - 1, MIN_STAKE
+            )
         );
         registry.lockBond(solver, ID);
     }

@@ -34,7 +34,8 @@ contract IntentEscrowTest is BaseTest {
     }
 
     function test_admin_onlyOwner() public {
-        bytes memory err = abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, address(this));
+        bytes memory err =
+            abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, address(this));
         vm.expectRevert(err);
         escrow.setInputToken(address(usdc), false);
         vm.expectRevert(err);
@@ -85,10 +86,14 @@ contract IntentEscrowTest is BaseTest {
 
     function test_open_intentIdIsEip712DigestBoundToChainAndEscrow() public view {
         Order memory o = _defaultOrder();
-        assertEq(escrow.getIntentId(o), _toTypedDigest(escrow.domainSeparator(), _orderStructHash(o)));
+        assertEq(
+            escrow.getIntentId(o), _toTypedDigest(escrow.domainSeparator(), _orderStructHash(o))
+        );
         bytes32 expectedDomain = keccak256(
             abi.encode(
-                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak256(
+                    "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
+                ),
                 keccak256("HyperMesh IntentEscrow"),
                 keccak256("1"),
                 block.chainid,
@@ -152,7 +157,9 @@ contract IntentEscrowTest is BaseTest {
         Order memory o2 = _order(5e6, o.nonce); // different order, same nonce
         bytes memory sig = _signOrder(userPk, o2);
         vm.prank(relayer);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.NonceAlreadyUsed.selector, user, o.nonce));
+        vm.expectRevert(
+            abi.encodeWithSelector(IIntentEscrow.NonceAlreadyUsed.selector, user, o.nonce)
+        );
         escrow.open(o2, sig);
     }
 
@@ -162,7 +169,9 @@ contract IntentEscrowTest is BaseTest {
         vm.prank(relayer);
         escrow.open(o, sig);
         vm.prank(relayer);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.NonceAlreadyUsed.selector, user, o.nonce));
+        vm.expectRevert(
+            abi.encodeWithSelector(IIntentEscrow.NonceAlreadyUsed.selector, user, o.nonce)
+        );
         escrow.open(o, sig);
     }
 
@@ -174,7 +183,9 @@ contract IntentEscrowTest is BaseTest {
         vm.prank(user);
         escrow.invalidateNonce(o.nonce);
         vm.prank(relayer);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.NonceAlreadyUsed.selector, user, o.nonce));
+        vm.expectRevert(
+            abi.encodeWithSelector(IIntentEscrow.NonceAlreadyUsed.selector, user, o.nonce)
+        );
         escrow.open(o, sig);
     }
 
@@ -199,27 +210,39 @@ contract IntentEscrowTest is BaseTest {
 
         o = _defaultOrder();
         o.inputToken = address(0xdead);
-        _expectOpenRevert(o, abi.encodeWithSelector(IIntentEscrow.TokenNotAllowed.selector, address(0xdead)));
+        _expectOpenRevert(
+            o, abi.encodeWithSelector(IIntentEscrow.TokenNotAllowed.selector, address(0xdead))
+        );
 
         o = _defaultOrder();
         o.destinationDomain = 9999;
-        _expectOpenRevert(o, abi.encodeWithSelector(IIntentEscrow.DomainNotSupported.selector, uint64(9999)));
+        _expectOpenRevert(
+            o, abi.encodeWithSelector(IIntentEscrow.DomainNotSupported.selector, uint64(9999))
+        );
 
         o = _defaultOrder();
         o.openDeadline = uint64(block.timestamp - 1);
-        _expectOpenRevert(o, abi.encodeWithSelector(IIntentEscrow.OpenDeadlinePassed.selector, o.openDeadline));
+        _expectOpenRevert(
+            o, abi.encodeWithSelector(IIntentEscrow.OpenDeadlinePassed.selector, o.openDeadline)
+        );
 
         o = _defaultOrder();
         o.fillDeadline = uint64(block.timestamp);
-        _expectOpenRevert(o, abi.encodeWithSelector(IIntentEscrow.InvalidFillDeadline.selector, o.fillDeadline));
+        _expectOpenRevert(
+            o, abi.encodeWithSelector(IIntentEscrow.InvalidFillDeadline.selector, o.fillDeadline)
+        );
 
         o = _defaultOrder();
         o.fillDeadline = uint64(block.timestamp + 7 days + 1);
-        _expectOpenRevert(o, abi.encodeWithSelector(IIntentEscrow.InvalidFillDeadline.selector, o.fillDeadline));
+        _expectOpenRevert(
+            o, abi.encodeWithSelector(IIntentEscrow.InvalidFillDeadline.selector, o.fillDeadline)
+        );
 
         o = _defaultOrder();
         o.openDeadline = o.fillDeadline + 1;
-        _expectOpenRevert(o, abi.encodeWithSelector(IIntentEscrow.InvalidFillDeadline.selector, o.fillDeadline));
+        _expectOpenRevert(
+            o, abi.encodeWithSelector(IIntentEscrow.InvalidFillDeadline.selector, o.fillDeadline)
+        );
     }
 
     function test_open_revertsOnZeroUser() public {
@@ -240,7 +263,9 @@ contract IntentEscrowTest is BaseTest {
         Order memory o = _order(100e6, 3);
         o.inputToken = address(fot);
         vm.prank(user);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.UnexpectedTransferAmount.selector, 100e6, 99e6));
+        vm.expectRevert(
+            abi.encodeWithSelector(IIntentEscrow.UnexpectedTransferAmount.selector, 100e6, 99e6)
+        );
         escrow.open(o, "");
     }
 
@@ -309,14 +334,20 @@ contract IntentEscrowTest is BaseTest {
         Order memory o = _defaultOrder();
         bytes32 id = escrow.getIntentId(o);
         vm.prank(solver);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.None));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.None
+            )
+        );
         escrow.claim(o);
 
         _openAndClaim(o);
         _registerSolver(solver2, MIN_STAKE);
         vm.prank(solver2);
         vm.expectRevert(
-            abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Claimed)
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Claimed
+            )
         );
         escrow.claim(o);
     }
@@ -326,7 +357,9 @@ contract IntentEscrowTest is BaseTest {
         _open(o);
         vm.warp(o.fillDeadline + 1);
         vm.prank(solver);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.FillDeadlinePassed.selector, o.fillDeadline));
+        vm.expectRevert(
+            abi.encodeWithSelector(IIntentEscrow.FillDeadlinePassed.selector, o.fillDeadline)
+        );
         escrow.claim(o);
     }
 
@@ -362,7 +395,9 @@ contract IntentEscrowTest is BaseTest {
         Order memory o = _order(1e6, 999);
         _open(o);
         vm.prank(solver);
-        vm.expectRevert(abi.encodeWithSelector(ISolverRegistry.InsufficientFreeStake.selector, 0, BOND));
+        vm.expectRevert(
+            abi.encodeWithSelector(ISolverRegistry.InsufficientFreeStake.selector, 0, BOND)
+        );
         escrow.claim(o);
     }
 
@@ -386,7 +421,9 @@ contract IntentEscrowTest is BaseTest {
         uint256 solverBefore = usdc.balanceOf(solver);
 
         vm.expectEmit(address(escrow));
-        emit IIntentEscrow.IntentSettled(id, solver, f.destinationTxRef, f.outputAmount, verifier.fillDigest(f));
+        emit IIntentEscrow.IntentSettled(
+            id, solver, f.destinationTxRef, f.outputAmount, verifier.fillDigest(f)
+        );
         vm.prank(relayer);
         escrow.settle(o, f, sigs);
 
@@ -423,7 +460,9 @@ contract IntentEscrowTest is BaseTest {
         bytes[] memory sigs = _attest(f, THRESHOLD);
         escrow.settle(o, f, sigs);
         vm.expectRevert(
-            abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Settled)
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Settled
+            )
         );
         escrow.settle(o, f, sigs);
     }
@@ -433,7 +472,11 @@ contract IntentEscrowTest is BaseTest {
         bytes32 id = _open(o);
         Fill memory f = _fill(id, o, solver);
         bytes[] memory sigs = _attest(f, THRESHOLD);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Open));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Open
+            )
+        );
         escrow.settle(o, f, sigs);
     }
 
@@ -468,7 +511,9 @@ contract IntentEscrowTest is BaseTest {
         // Same committee, same message, but signed under a domain with a different chainId.
         bytes32 otherChainDomain = keccak256(
             abi.encode(
-                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak256(
+                    "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
+                ),
                 keccak256("HyperMesh SettlementVerifier"),
                 keccak256("1"),
                 block.chainid + 1,
@@ -494,7 +539,11 @@ contract IntentEscrowTest is BaseTest {
         bytes32 id = _openAndClaim(o);
         Fill memory f = _fill(id, o, solver);
         bytes[] memory sigs = _attest(f, THRESHOLD - 1);
-        vm.expectRevert(abi.encodeWithSelector(ISettlementVerifier.InsufficientSignatures.selector, 2, THRESHOLD));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ISettlementVerifier.InsufficientSignatures.selector, 2, THRESHOLD
+            )
+        );
         escrow.settle(o, f, sigs);
     }
 
@@ -582,7 +631,9 @@ contract IntentEscrowTest is BaseTest {
         uint256 userBefore = usdc.balanceOf(user);
 
         vm.expectEmit(address(escrow));
-        emit IIntentEscrow.InvalidFillReported(id, solver, f.destinationTxRef, verifier.fillDigest(f));
+        emit IIntentEscrow.InvalidFillReported(
+            id, solver, f.destinationTxRef, verifier.fillDigest(f)
+        );
         escrow.reportInvalidFill(o, f, sigs);
 
         assertEq(uint8(escrow.intentState(id).status), uint8(IIntentEscrow.Status.Refunded));
@@ -607,7 +658,11 @@ contract IntentEscrowTest is BaseTest {
         bytes32 id = _openAndClaim(o);
         Fill memory f = _fill(id, o, solver);
         f.recipient = keccak256("x");
-        vm.expectRevert(abi.encodeWithSelector(ISettlementVerifier.InsufficientSignatures.selector, 0, THRESHOLD));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ISettlementVerifier.InsufficientSignatures.selector, 0, THRESHOLD
+            )
+        );
         escrow.reportInvalidFill(o, f, new bytes[](0));
     }
 
@@ -625,7 +680,11 @@ contract IntentEscrowTest is BaseTest {
         Order memory o = _defaultOrder();
         bytes32 id = _open(o);
         Fill memory f = _fill(id, o, solver);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Open));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Open
+            )
+        );
         escrow.reportInvalidFill(o, f, new bytes[](0));
     }
 
@@ -637,7 +696,9 @@ contract IntentEscrowTest is BaseTest {
         uint256 userBefore = usdc.balanceOf(user);
 
         vm.warp(o.fillDeadline);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.RefundNotYetAvailable.selector, o.fillDeadline + 1));
+        vm.expectRevert(
+            abi.encodeWithSelector(IIntentEscrow.RefundNotYetAvailable.selector, o.fillDeadline + 1)
+        );
         escrow.refund(o);
 
         vm.warp(o.fillDeadline + 1);
@@ -656,12 +717,16 @@ contract IntentEscrowTest is BaseTest {
         uint64 availableAt = o.fillDeadline + GRACE + 1;
 
         vm.warp(availableAt - 1);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.RefundNotYetAvailable.selector, availableAt));
+        vm.expectRevert(
+            abi.encodeWithSelector(IIntentEscrow.RefundNotYetAvailable.selector, availableAt)
+        );
         escrow.refund(o);
 
         vm.warp(availableAt);
         vm.expectEmit(address(registry));
-        emit ISolverRegistry.Slashed(solver, id, BOND, user, ISolverRegistry.SlashReason.FailedToFill);
+        emit ISolverRegistry.Slashed(
+            solver, id, BOND, user, ISolverRegistry.SlashReason.FailedToFill
+        );
         escrow.refund(o);
         assertEq(usdc.balanceOf(user), userBefore + o.inputAmount + BOND);
         assertEq(_solverView(solver).slashes, 1);
@@ -670,7 +735,9 @@ contract IntentEscrowTest is BaseTest {
         Fill memory f = _fill(id, o, solver);
         bytes[] memory sigs = _attest(f, THRESHOLD);
         vm.expectRevert(
-            abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Refunded)
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Refunded
+            )
         );
         escrow.settle(o, f, sigs);
     }
@@ -678,7 +745,11 @@ contract IntentEscrowTest is BaseTest {
     function test_refund_rejectsTerminalOrUnknown() public {
         Order memory o = _defaultOrder();
         bytes32 id = escrow.getIntentId(o);
-        vm.expectRevert(abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.None));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.None
+            )
+        );
         escrow.refund(o);
 
         _openAndClaim(o);
@@ -686,7 +757,9 @@ contract IntentEscrowTest is BaseTest {
         escrow.settle(o, f, _attest(f, THRESHOLD));
         vm.warp(o.fillDeadline + GRACE + 1);
         vm.expectRevert(
-            abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Settled)
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Settled
+            )
         );
         escrow.refund(o);
     }
@@ -718,7 +791,9 @@ contract IntentEscrowTest is BaseTest {
         bytes32 id = _openAndClaim(o);
         vm.prank(user);
         vm.expectRevert(
-            abi.encodeWithSelector(IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Claimed)
+            abi.encodeWithSelector(
+                IIntentEscrow.InvalidStatus.selector, id, IIntentEscrow.Status.Claimed
+            )
         );
         escrow.cancel(o);
     }
