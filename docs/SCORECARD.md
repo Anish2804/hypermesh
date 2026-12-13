@@ -63,11 +63,11 @@ Last updated: 2026-12-13 (Phase 0).
 | FE-2 | Frontend | LCP / INP / CLS | < 1.8 s / < 150 ms / < 0.02 | – | – | – | – | not yet measured |
 | FE-3 | Frontend | Initial route JS (gz) | ≤ 150 KB | – | – | – | – | not yet measured |
 | FE-4 | Frontend | axe violations on key pages | 0 | – | – | – | – | not yet measured |
-| OPS-1 | Ops | `make up` cold start, fresh clone (lite) | < 10 min | 167 s incl. image pulls; 6 s fresh clone with images cached | dev laptop | 2026-12-13 | [BENCHMARKS.md#ops-1](BENCHMARKS.md#ops-1-make-up-cold-start-dev-laptop) | measured |
-| OPS-2 | Ops | gitleaks findings | 0 | – | – | – | – | not yet measured |
-| OPS-3 | Ops | Trivy critical findings | 0 | – | – | – | – | not yet measured |
+| OPS-1 | Ops | `make up` cold start, fresh clone (lite) | < 10 min | 41 s (images pulled, clean runner) | CI | 2026-12-13 | [e2e run 49086595462](https://github.com/Anish2804/hypermesh/actions/runs/49086595462) | measured |
+| OPS-2 | Ops | gitleaks findings | 0 | 0 (full history) | CI | 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) | measured |
+| OPS-3 | Ops | Trivy critical findings | 0 | 0 (fs scan: vuln, secret, misconfig) | CI | 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) | measured |
 | OPS-4 | Ops | Chaos suite data loss / recovery time | 0 / documented | – | – | – | – | not yet measured |
-| OPS-5 | Ops | CI total wall time (fast path) | documented | – | – | – | – | not yet measured |
+| OPS-5 | Ops | CI total wall time (fast path) | documented | 88 s (9 workflows in parallel; longest = e2e) | CI | 2026-12-13 | [PR #1 checks](https://github.com/Anish2804/hypermesh/pull/1/checks) | measured |
 <!-- scorecard:table:end -->
 
 ## Phase diffs
@@ -76,9 +76,15 @@ Each phase appends the before/after diff of the table above.
 ### Phase 0 (2026-12-13)
 ```diff
 - | OPS-1 | `make up` cold start, fresh clone (lite) | – | not yet measured |
-+ | OPS-1 | `make up` cold start, fresh clone (lite) | 167 s incl. image pulls; 6 s cached | dev laptop | measured |
++ | OPS-1 | `make up` cold start, fresh clone (lite) | 41 s (clean GitHub runner, images pulled) | CI | measured |
+- | OPS-2 | gitleaks findings | – | not yet measured |
++ | OPS-2 | gitleaks findings | 0 (full history) | CI | measured |
+- | OPS-3 | Trivy critical findings | – | not yet measured |
++ | OPS-3 | Trivy critical findings | 0 | CI | measured |
+- | OPS-5 | CI total wall time (fast path) | – | not yet measured |
++ | OPS-5 | CI total wall time (fast path) | 88 s | CI | measured |
 ```
-All other rows: unchanged ("not yet measured"). OPS-1 is a dev-laptop number and is not published;
-the CI run time of `e2e.yml` (stack-smoke) will be recorded as the publishable value once CI has run.
+All other rows: unchanged ("not yet measured"). Dev-laptop reference for OPS-1 (unpublished): 167 s
+including first image pulls, 6 s from a fresh clone with images cached (docs/BENCHMARKS.md).
 Phase 0 also produced non-scorecard evidence: token contrast gate 132/132 checks pass (WCAG 2.2 AA),
 gitleaks 0 findings locally, every scaffold builds/tests locally (see the Phase 0 report).
