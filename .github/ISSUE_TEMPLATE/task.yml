@@ -1,0 +1,16 @@
+name: Phase task
+description: A unit of work from docs/PLAN.md.
+labels: [task]
+body:
+  - type: input
+    id: phase
+    attributes: { label: Phase, placeholder: "e.g. 1" }
+    validations: { required: true }
+  - type: textarea
+    id: scope
+    attributes: { label: Scope and interfaces }
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes: { label: Acceptance criteria, description: Tests and scorecard rows that prove it. }
+    validations: { required: true }

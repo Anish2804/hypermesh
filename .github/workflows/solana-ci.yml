@@ -1,0 +1,31 @@
+name: solana-ci
+# Phase 0: workspace config only. Phase 2 adds: Agave 4.5.0 + Anchor 1.2.2 install, `anchor build`,
+# LiteSVM/solana-program-test suites, Trident fuzz (nightly) and the CU table.
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/solana/**", ".github/workflows/solana-ci.yml"]
+  pull_request:
+    paths: ["contracts/solana/**", ".github/workflows/solana-ci.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: contracts/solana } }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Anchor version is pinned
+        run: grep -q '^anchor_version = "1.2.2"' Anchor.toml
+      - name: Programs present?
+        id: progs
+        run: |
+          if compgen -G "programs/*/Cargo.toml" > /dev/null; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "No programs yet (arrive in Phase 2)."; echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Fail if programs exist but the build job hasn't been added
+        if: steps.progs.outputs.present == 'true'
+        run: |
+          echo "programs/ exists: extend solana-ci with anchor build + tests (Phase 2)"
+          exit 1

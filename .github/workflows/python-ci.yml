@@ -1,0 +1,23 @@
+name: python-ci
+on:
+  push:
+    branches: [main]
+    paths: ["ml/**", ".github/workflows/python-ci.yml"]
+  pull_request:
+    paths: ["ml/**", ".github/workflows/python-ci.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { working-directory: ml } }
+jobs:
+  ml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: true, working-directory: ml }
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest

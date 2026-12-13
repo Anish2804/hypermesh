@@ -1,0 +1,21 @@
+name: Bug report
+description: Something behaves differently from the docs or tests.
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [EVM contracts, Solana programs, Sui modules, Relayer/attester/solver, Searcher/engine, Pipeline, Backtester, ML, API, Web console, Infra/CI]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Include commands, chain/network, tx hashes or logs. }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected behaviour }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Commit SHA }

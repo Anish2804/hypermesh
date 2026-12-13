@@ -1,0 +1,30 @@
+name: cpp-ci
+on:
+  push:
+    branches: [main]
+    paths: ["cpp/**", ".github/workflows/cpp-ci.yml"]
+  pull_request:
+    paths: ["cpp/**", ".github/workflows/cpp-ci.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        sanitize: ["", "address;undefined", "thread"]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools (pinned CMake/Ninja from PyPI)
+        run: pipx install cmake==4.5.1 && pipx install ninja==1.13.2
+      - name: Select compiler
+        run: |
+          if [ "${{ matrix.compiler }}" = clang ]; then echo "CXX=clang++" >> "$GITHUB_ENV"; else echo "CXX=g++" >> "$GITHUB_ENV"; fi
+      - run: $CXX --version
+      - run: cmake -S cpp -B cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Debug "-DHM_SANITIZE=${{ matrix.sanitize }}"
+      - run: cmake --build cpp/build -j 4
+      - run: ctest --test-dir cpp/build --output-on-failure

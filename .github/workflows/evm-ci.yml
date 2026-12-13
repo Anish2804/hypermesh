@@ -1,0 +1,28 @@
+name: evm-ci
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/evm/**", ".github/workflows/evm-ci.yml"]
+  pull_request:
+    paths: ["contracts/evm/**", ".github/workflows/evm-ci.yml"]
+  schedule: [{ cron: "17 2 * * *" }] # nightly full-depth campaign (ADR-0012)
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { working-directory: contracts/evm } }
+jobs:
+  forge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # PRs run the default profile (1k fuzz); nightly/dispatch run the full `ci` profile (10k fuzz, 1k x 64 invariants).
+      FOUNDRY_PROFILE: ${{ github.event_name == 'pull_request' && 'default' || 'ci' }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: recursive }
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: { version: v1.10.1 }
+      - run: forge --version
+      - run: forge fmt --check
+      - run: forge build --sizes
+      - run: forge test
