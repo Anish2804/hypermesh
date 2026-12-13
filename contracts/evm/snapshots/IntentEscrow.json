@@ -1,0 +1,11 @@
+{
+  "cancel": "43908",
+  "claim (locks bond)": "94973",
+  "open (EIP-712 sig + allowance)": "151350",
+  "openWithPermit2 (single witness sig)": "182271",
+  "refund (claimed, slashes bond)": "89631",
+  "refund (unclaimed)": "44216",
+  "reportInvalidFill (3-of-5, slashes bond)": "126610",
+  "settle (3-of-5 attestations)": "133045",
+  "settle (5-of-5 attestations)": "148481"
+}
