@@ -134,7 +134,7 @@ verified in CI. The installer only adds missing user-space tools (Sui, CMake, Ni
 from PyPI wheels. CI builds the backtester with both GCC and Clang and runs ASan/UBSan and TSan.
 
 ## ADR-0015: Fork execution demo uses labelled, induced state when no organic opportunity exists
-**Status:** Proposed (needs reviewer approval before Phase 5/7)
+**Status:** Accepted (reviewer approved 2026-12-13)
 **Context:** At a pinned mainnet block, organic cross-DEX arbitrage and liquidatable Aave positions are
 rare (competition removes them). Faking detection would violate the no-fake-data rule.
 **Proposal:** (1) Always report the detector's real results on historical fork windows (precision/recall vs
