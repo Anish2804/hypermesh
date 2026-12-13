@@ -1,6 +1,6 @@
 # Benchmarks: methodology and results
 
-No benchmark results exist yet (Phase 0). This file holds, per published number: the command
+This file holds, per published number: the command
 to reproduce, hardware/OS/CPU/governor/pinning, versions, git SHA, date, sample size, warmup, and what
 is excluded. Missed targets are published with the real number and an explanation.
 
@@ -25,6 +25,7 @@ is excluded. Missed targets are published with the real number and an explanatio
 | Backtester replay | 8 | `benchmarks/backtester` | not implemented |
 | k6 API load | 11 | `benchmarks/k6` | not implemented |
 | Chaos | 11 | `make chaos` | not implemented |
+| Solana compute units | 2 | `make test-solana` (`cu::compute_unit_table`) | implemented |
 
 ## Results
 
@@ -36,3 +37,40 @@ is excluded. Missed targets are published with the real number and an explanatio
   download was running concurrently); 6 s from a fresh `git clone` with images already cached and the
   data volume deleted first.
 - **Excluded:** toolchain installation (`scripts/install-toolchains.sh`).
+
+### SOL-2 Solana compute units per instruction (CI)
+- **What:** compute units consumed per instruction, from `cu::compute_unit_table`
+  (contracts/solana/tests/tests/integration/cu.rs). CU are counted by the program runtime, not timed, so they
+  don't depend on machine speed. They **do** depend on the program binary (compiler / `cargo-build-sbf`
+  version) and on input bytes where the program searches for a PDA bump.
+- **Where:** GitHub Actions `solana-ci`, [run 49119162011](https://github.com/Anish2804/hypermesh/actions/runs/49119162011),
+  2026-12-13. Toolchain: Agave 4.5.0 runtime (LiteSVM 0.18.4), cargo-build-sbf 4.5.0, Anchor 1.2.2, Pinocchio 0.12.0.
+- **Method:** fixture = 3-of-5 committee, SPL Token classic mints, one registered solver. Each lifecycle
+  instruction is measured once. `open` is measured on 64 orders per program, because creating the intent PDA with
+  its canonical bump costs about 1,500 CU per extra bump iteration, and that depends on the intent id. The comparison
+  uses the **minimum** (first bump valid), which is the like-for-like, reproducible number. Medians and maxima are
+  reported alongside it.
+- **Equivalence of the Pinocchio variant** (so the comparison is fair): same instruction data, the same 11 accounts
+  in the same order, the same checks and error codes, byte-identical account layouts (Anchor deserializes its intent),
+  the same event bytes, the same token CPI and balance-delta check (`cu::pinocchio_open_matches_anchor_behaviour`,
+  `cu::pinocchio_discriminators_match_anchor`).
+
+| Instruction | CU |
+|---|---|
+| `open`, Anchor (min of 64; median 23,867, max 29,867) | 23,867 |
+| `open`, Pinocchio (min of 64; median 13,261, max 22,261) | 11,761 (**49.3%** of Anchor, 50.7% saved) |
+| `claim` (locks bond via registry CPI) | 26,336 |
+| `settle`, 3-of-5 secp256k1 attestation | 111,350 |
+| `settle`, 5-of-5 | 162,135 |
+| `report_invalid_fill`, 3-of-5, refund + slash | 122,482 |
+| `cancel` | 20,582 |
+| `refund` (unclaimed) | 20,771 |
+| `refund_claimed` (refund + slash) | 45,254 |
+
+- **Reading it:** attestation verification dominates `settle`: each `secp256k1_recover` syscall costs 25,000 CU
+  (about 75,000 of the 111,350 at 3-of-5). Every measured instruction fits the default 200,000 CU per instruction. A settle
+  with 7 or more signatures (about 187k at 6, 212k at 7) needs a compute-budget instruction. The Anchor
+  overhead on `open` is mostly account deserialization and validation plus the borsh instruction decoding.
+- **Variance seen:** `report_invalid_fill` and `refund_claimed` vary by tens of CU between runs (input-dependent
+  comparisons). A dev-laptop build with cargo-build-sbf 4.1.0 gives Pinocchio `open` = 11,998, a different binary,
+  so it's not comparable with the CI number above.

@@ -7,7 +7,7 @@
 - `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
 - Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
 
-Last updated: 2026-12-13 (Phase 1).
+Last updated: 2026-12-13 (Phase 2).
 
 <!-- scorecard:table:start -->
 | ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
@@ -19,9 +19,9 @@ Last updated: 2026-12-13 (Phase 1).
 | EVM-5 | EVM | Mutation score (intent/settlement) | published | – | – | – | – | not yet measured |
 | EVM-6 | EVM | Slither + Aderyn open high/medium | 0 | 0 (Slither 0.11.6 after triage, docs/security/slither-triage.md; Aderyn retired upstream, ADR-0018) | CI | 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) (slither job) | measured |
 | EVM-7 | EVM | Gas per operation table + CI regression check | present | 9 operations in contracts/evm/snapshots/IntentEscrow.json; CI fails on drift | CI | 2026-12-13 | [evm-ci run 49089378784](https://github.com/Anish2804/hypermesh/actions/runs/49089378784) | measured |
-| SOL-1 | Solana | Instruction coverage with negative tests | 100% | – | – | – | – | not yet measured |
-| SOL-2 | Solana | CU per instruction, Anchor vs Pinocchio | table + % saved | – | – | – | – | not yet measured |
-| SOL-3 | Solana | Fuzz campaign (Trident or equivalent) | results published | – | – | – | – | not yet measured |
+| SOL-1 | Solana | Instruction coverage with negative tests | 100% | 25/25 instructions (16 escrow + 9 registry) exercised, each with ≥ 1 negative test asserting the exact error code; 60 LiteSVM tests | CI | 2026-12-13 | [solana-ci run 49119162011](https://github.com/Anish2804/hypermesh/actions/runs/49119162011); checklist docs/security/solana-account-validation.md | measured |
+| SOL-2 | Solana | CU per instruction, Anchor vs Pinocchio | table + % saved | open: Pinocchio 11,761 vs Anchor 23,867 CU (50.7% saved); 9-instruction table in BENCHMARKS.md | CI | 2026-12-13 | [solana-ci run 49119162011](https://github.com/Anish2804/hypermesh/actions/runs/49119162011) | measured |
+| SOL-3 | Solana | Fuzz campaign (Trident or equivalent) | results published | 1,000 cases × ≤ 48 actions, model-based (ADR-0020), INV-1..6 checked every step, 0 failures | CI | 2026-12-13 | [solana-ci run 49119453316](https://github.com/Anish2804/hypermesh/actions/runs/49119453316) | measured |
 | SUI-1 | Sui | Move test coverage | report | – | – | – | – | not yet measured |
 | SUI-2 | Sui | Prover specs verified / total | honest list | – | – | – | – | not yet measured |
 | XC-1 | Cross-chain | Intent→settlement latency p50/p95, EVM→Solana (testnet) | measured | – | – | – | – | not yet measured |
