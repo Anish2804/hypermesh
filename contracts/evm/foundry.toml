@@ -16,6 +16,8 @@ bytecode_hash = "none"
 cbor_metadata = false
 fs_permissions = [{ access = "read", path = "./test/fixtures" }]
 gas_reports = ["*"]
+# Gas snapshot tests run only in the isolated `gas` profile (stable cold-storage numbers).
+no_match_path = "test/gas/*"
 
 [profile.default.fuzz]
 runs = 1_000
@@ -40,6 +42,13 @@ runs = 10_000
 runs = 1_000
 depth = 64
 
+# forge lint: block-timestamp (deadlines are inherently time-based; validator skew of seconds is
+# irrelevant at minute-to-day windows) and require-revert-in-loop (fail-fast signature checks are
+# intended) are excluded on purpose (ADR-0017). Mocks are test-only.
+[lint]
+exclude_lints = ["block-timestamp", "require-revert-in-loop"]
+ignore = ["src/mocks/**"]
+
 [fmt]
 line_length = 100
 tab_width = 4
@@ -47,6 +56,12 @@ bracket_spacing = false
 int_types = "long"
 number_underscore = "thousands"
 sort_imports = true
+
+# `FOUNDRY_PROFILE=gas forge test` → snapshots/IntentEscrow.json; CI adds FORGE_SNAPSHOT_CHECK=true.
+[profile.gas]
+match_path = "test/gas/*"
+no_match_path = "test/none/*"
+isolate = true
 
 [rpc_endpoints]
 mainnet = "${ETH_RPC_URL}"
