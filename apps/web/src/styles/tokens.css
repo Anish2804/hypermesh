@@ -1,0 +1,149 @@
+/*
+ * HyperMesh design tokens: the single source of truth (docs/design/DESIGN_SYSTEM.md).
+ * Dark is the default theme; light applies via [data-theme="light"] on <html>.
+ * Text/background pairs are contrast-checked in CI by scripts/check-contrast.mjs (WCAG 2.2 AA).
+ * Components use semantic tokens only, never raw hex values.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --hm-bg: #0b0d10;
+  --hm-surface-1: #111418;
+  --hm-surface-2: #171b21;
+  --hm-surface-3: #1e232b;
+  --hm-border: #2a313b;
+  --hm-border-strong: #3a4350;
+  --hm-border-control: #6b7684; /* inputs/controls: >= 3:1 non-text contrast */
+
+  /* text */
+  --hm-text: #e8ecf1;
+  --hm-text-muted: #a3adba;
+  --hm-text-subtle: #8a94a1;
+
+  /* brand / interaction */
+  --hm-accent: #4fd1c5;
+  --hm-accent-hover: #6fdcd2;
+  --hm-accent-fg: #04201d;
+  --hm-focus: #7cc4ff;
+
+  /* semantic status (lifecycle) */
+  --hm-status-filled: #3dd68c;
+  --hm-status-pending: #f2c94c;
+  --hm-status-failed: #ff6b6b;
+  --hm-status-slashed: #f472b6;
+  --hm-status-info: #60a5fa;
+
+  /* PnL: blue/orange is colorblind-safe; always paired with a sign and arrow, never color alone */
+  --hm-profit: #4c9aff;
+  --hm-loss: #ff9f43;
+
+  /* provenance badges (every number is labelled) */
+  --hm-badge-live: #3dd68c;
+  --hm-badge-simulated: #60a5fa;
+  --hm-badge-replay: #c3a6ff;
+  --hm-badge-backtest: #f2c94c;
+
+  /* data-viz categorical palette (ordered; validated on both themes) */
+  --hm-viz-1: #4fd1c5;
+  --hm-viz-2: #60a5fa;
+  --hm-viz-3: #f2c94c;
+  --hm-viz-4: #f472b6;
+  --hm-viz-5: #a3e635;
+  --hm-viz-6: #ff9f43;
+
+  /* typography */
+  --hm-font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --hm-font-ui: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --hm-font-mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+  --hm-text-xs: 0.75rem;   /* 12 */
+  --hm-text-sm: 0.8125rem; /* 13: dense tables */
+  --hm-text-md: 0.875rem;  /* 14: default UI */
+  --hm-text-lg: 1rem;      /* 16 */
+  --hm-text-xl: 1.25rem;   /* 20 */
+  --hm-text-2xl: 1.75rem;  /* 28 */
+  --hm-text-3xl: 2.5rem;   /* 40: display */
+
+  /* spacing (4 px grid) */
+  --hm-space-1: 0.25rem;
+  --hm-space-2: 0.5rem;
+  --hm-space-3: 0.75rem;
+  --hm-space-4: 1rem;
+  --hm-space-6: 1.5rem;
+  --hm-space-8: 2rem;
+  --hm-space-12: 3rem;
+  --hm-space-16: 4rem;
+
+  /* radius */
+  --hm-radius-sm: 4px;
+  --hm-radius-md: 6px;
+  --hm-radius-lg: 10px;
+  --hm-radius-full: 9999px;
+
+  /* elevation */
+  --hm-shadow-1: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --hm-shadow-2: 0 8px 24px rgb(0 0 0 / 0.45);
+
+  /* motion: transform/opacity only; zeroed under prefers-reduced-motion */
+  --hm-duration-fast: 120ms;
+  --hm-duration-base: 180ms;
+  --hm-duration-slow: 240ms;
+  --hm-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* layout */
+  --hm-touch-min: 44px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --hm-bg: #f7f8fa;
+  --hm-surface-1: #ffffff;
+  --hm-surface-2: #f1f3f6;
+  --hm-surface-3: #e7eaef;
+  --hm-border: #d5dae1;
+  --hm-border-strong: #b8c0cb;
+  --hm-border-control: #7a8492;
+
+  --hm-text: #0e1116;
+  --hm-text-muted: #4a5361;
+  --hm-text-subtle: #5c6573;
+
+  --hm-accent: #0a7268;
+  --hm-accent-hover: #085e56;
+  --hm-accent-fg: #ffffff;
+  --hm-focus: #1d5fcc;
+
+  --hm-status-filled: #0e7446;
+  --hm-status-pending: #855f00;
+  --hm-status-failed: #c2302f;
+  --hm-status-slashed: #b4236f;
+  --hm-status-info: #1d5fcc;
+
+  --hm-profit: #1d5fcc;
+  --hm-loss: #a84f00;
+
+  --hm-badge-live: #0e7446;
+  --hm-badge-simulated: #1d5fcc;
+  --hm-badge-replay: #6b46c1;
+  --hm-badge-backtest: #855f00;
+
+  --hm-viz-1: #0a7268;
+  --hm-viz-2: #1d5fcc;
+  --hm-viz-3: #9a6e00;
+  --hm-viz-4: #b4236f;
+  --hm-viz-5: #4d7c0f;
+  --hm-viz-6: #c25e00;
+
+  --hm-shadow-1: 0 1px 2px rgb(16 24 40 / 0.06);
+  --hm-shadow-2: 0 8px 24px rgb(16 24 40 / 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hm-duration-fast: 0ms;
+    --hm-duration-base: 0ms;
+    --hm-duration-slow: 0ms;
+  }
+}
