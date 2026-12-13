@@ -16,7 +16,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done.
 - **Gate:** fresh clone → `make up` brings the lite stack up healthy and `scripts/smoke.sh lite`
   passes, verified locally and in CI (`e2e.yml` job `stack-smoke`). Every toolchain builds its empty scaffold.
 
-## Phase 1: EVM intent core `[x]` (pending CI, merge and reviewer "go")
+## Phase 1: EVM intent core `[x]` (tag phase-1-complete)
 IntentEscrow (EIP-712 orders, Permit2 funding, states Open/Filled/Refunded/Cancelled), SolverRegistry
 (stake, per-intent bond, cooldown, reputation, objective slashing), SettlementVerifier (M-of-N
 domain-separated attestations, timelocked committee rotation), mocks.
@@ -26,7 +26,7 @@ domain-separated attestations, timelocked committee rotation), mocks.
   replay impossible) green at CI depth (fuzz ≥ 10k, invariants ≥ 1k runs × depth ≥ 50); coverage
   ≥ 95% on core; Slither + Aderyn 0 high/medium; gas snapshot committed.
 
-## Phase 2: Solana programs `[ ]`
+## Phase 2: Solana programs `[x]` (pending CI, merge and reviewer "go")
 Anchor `intent_escrow` + `solver_registry`; Pinocchio variant of the hottest instruction.
 - **Gate:** 100% instruction coverage with negative tests for every constraint; account-validation
   checklist per instruction (docs/security); Trident (or documented equivalent) fuzz campaign running;

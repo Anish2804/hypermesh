@@ -1,6 +1,7 @@
 # Threat model (STRIDE)
 
-> Status: Phase 1: T1–T7 have EVM mitigations with tests (✅). Others are filled in as their phase lands.
+> Status: Phase 2: T1–T7 have EVM mitigations with tests, T1–T5 and T7 also on Solana, and T11 is covered (✅).
+> Others are filled in as their phase lands.
 > Previously: Phase 0 skeleton. Each threat gets a mitigation **and** either a test that proves it or an
 > explicitly accepted residual risk, filled in during the phase that builds the component.
 
@@ -21,7 +22,7 @@ origin chain; external RPC / CEX feeds ↔ ingest; Kafka ↔ sinks; API ↔ brow
 | T8 | Stale / forged price input | Tampering | Strategies, hooks | Sequence numbers, staleness bounds, multi-source checks | unit | 5, 7 |
 | T9 | Flash-loan manipulation of hooks / oracles | Tampering | v4 hooks | TWAP over manipulable spot, bounded fees | fork tests | 5 |
 | T10 | Hook permission misconfiguration | Elevation | v4 hooks | Address-bit permission checks in tests | unit | 5 |
-| T11 | Solana missing signer / owner / account confusion / arbitrary CPI | Spoofing, Elevation | Solana programs | Anchor constraints, discriminators, PDA seeds with domain separation, CPI program-id checks | per-instruction checklist + negative tests | 2 |
+| T11 | Solana missing signer / owner / account confusion / arbitrary CPI / init front-running | Spoofing, Elevation | Solana programs | Typed Anchor accounts (owner + discriminator), PDA seeds with stored bumps, `has_one`/address constraints, token mint/owner constraints, `Program<T>` CPI targets, upgrade-authority-gated init, duplicate-mutable rejection | ✅ per-account checklist docs/security/solana-account-validation.md, each row mapped to a negative test (60 LiteSVM tests + model-based fuzz) | 2 |
 | T12 | Move capability leak | Elevation | Sui modules | Capabilities without `store`/`copy`; one-time witness patterns | negative tests + prover specs | 3 |
 | T13 | Reorg-driven double processing | Tampering | Indexer / sinks | Confirmation depth, reorg control events, idempotent keyed upserts | reorg replay suite | 6 |
 | T14 | Kafka poison messages | DoS | Consumers | Schema validation, DLQ with replay tooling | DLQ test | 6 |
@@ -32,3 +33,5 @@ origin chain; external RPC / CEX feeds ↔ ingest; Kafka ↔ sinks; API ↔ brow
 | T19 | Secret leakage via repo or logs | Info disclosure | All | gitleaks in CI, `.gitignore`, structured logging without secrets | security.yml | 0 |
 
 Additional Phase 1 threat: **fee-on-transfer / rebasing input tokens** breaking solvency. Mitigated by the token allow-list and an exact balance-delta check (✅ `test_open_rejectsFeeOnTransferToken`).
+
+Phase 2 (Solana) notes: T1/T4 replay is blocked by intent PDAs that are never closed (ADR-0019 §5). T3/T5 slashing goes through the registry, which only the escrow authority PDA can call (`registry_bond_instructions_reject_direct_callers`). T7 malleability is blocked by an explicit low-s check, because the `secp256k1_recover` syscall does not enforce it (`settle_rejects_high_s`).

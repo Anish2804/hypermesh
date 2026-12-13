@@ -199,3 +199,41 @@ downloads have been withdrawn". No binaries are published, and there's no crates
 (CI-gated) as the second analyzer. In Phase 11, evaluate a maintained third analyzer (e.g. Wake) and
 Halmos symbolic checks for "settles at most once" and solvency.
 **Rejected:** building the retired Aderyn from source (unmaintained detectors give false assurance).
+
+## ADR-0019: Solana program design choices (Phase 2)
+**Status:** Accepted (2026-12-13)
+1. **Anchor 1.2.2 with the `solana-v4` crate cohort**, so that program types line up with LiteSVM 0.18.4
+   (both use `solana-address` 2.x). Programs use **edition 2021**: Anchor's macros and the SBF platform
+   tools (rustc 1.95) target it. The host-side test crate shares the workspace.
+2. **Verifier folded into the escrow.** The committee lives in `EscrowConfig`. On EVM a separate
+   verifier is cheap; on Solana it costs a CPI and extra accounts in a 1,232-byte transaction.
+3. **One committee across chains:** attesters use secp256k1 keys everywhere, and Solana verifies them with
+   the `secp256k1_recover` syscall (25,000 CU per signature), with explicit low-s and ascending-signer rules.
+   Max 16 signers. A legacy transaction fits about 5 signatures; larger thresholds need address lookup tables.
+4. **The user signs `open` directly** (a relayer may pay fees and rent). Off-chain-signed Solana orders
+   (ed25519 precompile, gasless) are deferred to Phase 4 with the SDK.
+5. **Intent accounts are never closed**: the PDA is the replay guard for the intent id and its
+   attestations. Cost: about 0.003 SOL of rent per intent (282 bytes). Revisit with a nonce bitmap if it matters.
+6. **Classic SPL Token only** (`Program<Token>`, `Account<Mint>`). Token-2022 transfer fees and transfer
+   hooks would break the solvency and reentrancy assumptions. Allow-listing Token-2022 mints needs its own review.
+7. **Payouts go to any token account owned by the right party** (not a fixed ATA), so a closed account
+   can't block refunds. The slash recipient may be the same account as the refund account (`dup`).
+8. **Initialization is gated on the program upgrade authority** (ProgramData), which prevents init front-running.
+9. **Program ids** are keypairs generated for this project and stored outside the repo
+   (`~/.config/hypermesh/solana-keys`, mode 600). Only the public keys are committed.
+10. **Pinocchio variant**: `open` only, same instruction data, account layouts, checks and event, for a
+   CU comparison. It's not wired into the production flow (its fixture accounts are owned by itself).
+
+## ADR-0020: Model-based stateful fuzzing instead of Trident (Phase 2)
+**Status:** Accepted (2026-12-13)
+**Context:** The Phase 2 gate asks for "Trident (or documented equivalent)". Trident 0.12 needs its own
+toolchain and generated harness. On the 8 GB shared laptop it adds a second heavy build, and Trident's
+value is mainly random instruction sequencing plus invariants.
+**Decision:** proptest-driven **model-based** fuzzing over LiteSVM (`tests/tests/integration/stateful_fuzz.rs`):
+random sequences of up to 48 actions across 14 action types (including forged and replayed attestations),
+each checked against a reference model (expected success or failure), then INV-1..6 asserted after every step.
+CI runs 256 cases on PRs and 1,000 on main and nightly. This is stronger than invariant-only fuzzing because
+any divergence between model and chain fails. We checked that it catches injected bugs: a wrong refund
+deadline and a wrong slash amount were both caught within 64 cases. It runs the real SBF binaries, not host builds.
+**Rejected for now:** Trident (re-evaluate in Phase 11 for coverage-guided fuzzing of instruction data),
+and Mollusk (single-instruction harness; LiteSVM covers multi-instruction flows and CPIs).

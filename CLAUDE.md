@@ -9,11 +9,13 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
 
 ## Current status
 - Phase 0 (Foundation): complete, tag `phase-0-complete`.
-- **Phase 1 (EVM intent core): implemented** on `phase-1/evm-intent-core` (PR #4), awaiting CI, merge and reviewer "go".
-  IntentEscrow / SolverRegistry / SettlementVerifier in `contracts/evm/src`; specs in `docs/specs/`.
-- Nothing is deployed anywhere (contracts are only exercised in Foundry tests).
-- Next: Phase 2 (Solana Anchor programs). The intent id, Fill fields, domain ids and u64 amounts in
-  `docs/specs/intent-lifecycle.md` / `domains.md` are the cross-chain contract the Solana program must match.
+- Phase 1 (EVM intent core): complete, tag `phase-1-complete`.
+- **Phase 2 (Solana programs): implemented** on `phase-2/solana-programs`, awaiting CI, merge and reviewer "go".
+  `intent_escrow` + `solver_registry` (Anchor) and a Pinocchio `open` in `contracts/solana`;
+  spec docs/specs/solana-escrow.md; checklist docs/security/solana-account-validation.md.
+- Nothing is deployed anywhere (EVM in Foundry tests, Solana in LiteSVM tests).
+- Next: Phase 3 (Sui Move). It must match the intent lifecycle, the Fill fields, u64 amounts and the shared
+  secp256k1 committee (ADR-0005, ADR-0019 §3).
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -55,7 +57,7 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Aave | aave-v3-origin v3.7.0; Balancer v3 by commit (Phase 5) |
 | Rust | 1.100.1 (rust-toolchain.toml), edition 2024 |
 | Rust crates | revm 43.0.3, alloy 2.8.0, tokio 1.54.2, crossbeam 0.8.5, rtrb 0.4.1, simd-json 0.19.0, rdkafka 0.40.0, prost 0.14.6, sqlx 0.9.1, redis 1.8.5, axum 0.8.9, proptest 1.12.0, criterion 0.8.2, tracing 0.1.44, opentelemetry 0.33.1 |
-| Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), Anchor 1.2.2, pinocchio 0.12.0, LiteSVM 0.18.4, mollusk-svm 0.18.1, solana-program-test 4.5.0, Trident 0.12.0, Yellowstone gRPC v18.0.0 |
+| Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), Anchor 1.2.2 (`solana-v4` cohort), pinocchio 0.12.0 (+ pinocchio-token 0.8.0, pinocchio-system 0.7.1), LiteSVM 0.18.4, proptest 1.12.0 (model-based fuzz, ADR-0020; Trident 0.12.0 and mollusk-svm not used), Yellowstone gRPC v18.0.0 (Phase 6) |
 | Sui | CLI/framework testnet-v1.86.0 (docker image mysten/sui-tools:testnet-v1.86.0) |
 | Kafka | apache/kafka 4.4.0 (KRaft) |
 | TimescaleDB | timescale/timescaledb 2.32.3-pg18 |
@@ -73,6 +75,12 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 - Foundry: `forge lint` suppressions must sit directly above the line; when Slither also needs one, wrap the
   line in `forge-lint: disable-start/disable-end` and put the `slither-disable-next-line` comment directly above it.
 - `forge coverage` needs `--ir-minimum` (via_ir); it misattributes `pause()`/`unpause()` as uncovered.
+- Solana: `contracts/solana` is its own Cargo workspace (excluded from the root one). Program-id keypairs live in
+  `~/.config/hypermesh/solana-keys` (never in the repo); copy them into `contracts/solana/target/deploy/` before
+  `anchor build`. CI and `make build-solana` use `cargo build-sbf`, which needs no keypairs.
+- Anchor 1.2.2 + LiteSVM 0.18: use the `solana-v4` cohort (`default-features = false`), otherwise you get two
+  incompatible `Pubkey` types. anchor-spl also needs `token_2022` for its constraint codegen.
+- Tests load `target/deploy/*.so`: rebuild the SBF programs after any program change, or the tests run stale code.
 
 ## Commands
 ```bash
@@ -90,6 +98,8 @@ make bench                        # benchmark suites (per phase; publish only fr
 EVM (`cd contracts/evm`): `FOUNDRY_PROFILE=local forge test` (fast) · `FOUNDRY_PROFILE=ci forge test` (10k fuzz, 1k×64 invariants, ~40 s)
 · `FOUNDRY_PROFILE=gas forge test` (rewrites snapshots/IntentEscrow.json; commit intentional changes) · `forge lint -D warnings src`
 · `slither .` · `forge coverage --ir-minimum --no-match-coverage "(test|mocks|script)" --report summary`.
+Solana: `make build-solana` then `make test-solana` (or `cd contracts/solana && cargo test -p hm-solana-tests -- --nocapture`
+for the CU table; `PROPTEST_CASES=1000` for CI fuzz depth).
 Per toolchain: `cd contracts/evm && FOUNDRY_PROFILE=local forge test` · `cargo test --workspace` ·
 `cd contracts/sui && sui move test` · `cd ml && uv run pytest` · `cd apps/web && pnpm test`.
 

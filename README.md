@@ -12,9 +12,9 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 [![web](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml)
 [![security](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml)
 
-> **Status: Phase 1 (EVM intent core).** The Solidity escrow, solver registry and M-of-N settlement verifier
-> are implemented and tested in Foundry (unit, fuzz, invariant; see the numbers below). **Nothing is deployed**,
-> and the Solana/Sui programs, engine, pipeline and console are *planned*, not built yet. See [docs/PLAN.md](docs/PLAN.md).
+> **Status: Phase 2 (Solana programs).** The EVM intent core (Solidity, Foundry) and the Solana escrow and
+> solver registry (Anchor, plus a Pinocchio `open`, tested in LiteSVM) are implemented and tested; see the
+> numbers below. **Nothing is deployed.** The Sui modules, engine, pipeline and console are *planned*, not built yet. See [docs/PLAN.md](docs/PLAN.md).
 
 ## What it will do
 1. A user signs a cross-chain swap **intent** (EIP-712) on an EVM chain; funds are escrowed.
