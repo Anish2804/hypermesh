@@ -30,7 +30,12 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 
 ## By the numbers
 <!-- numbers:start -->
-_No published numbers yet. Every metric is "not yet measured"; see [docs/SCORECARD.md](docs/SCORECARD.md)._
+| Metric | Result | Conditions | Evidence |
+|---|---|---|---|
+| `make up` cold start, fresh clone (lite) | 41 s (images pulled, clean runner) | CI, 2026-12-13 | [e2e run 49086595462](https://github.com/Anish2804/hypermesh/actions/runs/49086595462) |
+| gitleaks findings | 0 (full history) | CI, 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) |
+| Trivy critical findings | 0 (fs scan: vuln, secret, misconfig) | CI, 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) |
+| CI total wall time (fast path) | 88 s (9 workflows in parallel; longest = e2e) | CI, 2026-12-13 | [PR #1 checks](https://github.com/Anish2804/hypermesh/pull/1/checks) |
 <!-- numbers:end -->
 
 ## Quickstart (Phase 0)
