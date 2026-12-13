@@ -1,0 +1,32 @@
+name: sui-ci
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/sui/**", ".github/workflows/sui-ci.yml"]
+  pull_request:
+    paths: ["contracts/sui/**", ".github/workflows/sui-ci.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+env:
+  SUI_VERSION: testnet-v1.86.0
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        id: cache
+        with: { path: ~/.local/bin/sui, key: "sui-${{ env.SUI_VERSION }}" }
+      - name: Install sui (extract only the CLI binary from the release archive)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/bin /tmp/sui
+          curl -fsSL "https://github.com/MystenLabs/sui/releases/download/${SUI_VERSION}/sui-${SUI_VERSION}-ubuntu-x86_64.tgz" \
+            | tar -xz -C /tmp/sui ./sui
+          install -m 0755 /tmp/sui/sui ~/.local/bin/sui
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: sui --version
+      - working-directory: contracts/sui
+        run: sui move build && sui move test
