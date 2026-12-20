@@ -120,7 +120,7 @@ services:
     restart: unless-stopped
 
   sui:
-    image: mysten/sui-tools:testnet-v1.86.0
+    image: mysten/sui-tools:testnet-v1.86.1
     container_name: hm-sui
     profiles: [sui, full]
     command: ["sui", "start", "--with-faucet=0.0.0.0:9123", "--force-regenesis", "--fullnode-rpc-port", "9000"]
