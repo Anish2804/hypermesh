@@ -28,6 +28,9 @@ contracts/evm/broadcast/**/dry-run/
 contracts/solana/.anchor/
 contracts/solana/test-ledger/
 contracts/sui/build/
+contracts/sui/specs/build/
+contracts/sui/**/.coverage_map.mvcov
+contracts/sui/**/.trace
 cpp/**/build*/
 cpp/**/cmake-build-*/
 node_modules/
