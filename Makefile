@@ -105,8 +105,9 @@ test-cpp: ## C++ backtester tests
 test-python: ## ML / serving tests
 	cd ml && uv run pytest -q
 
-test-sui: ## Sui Move tests
-	cd contracts/sui && sui move test
+test-sui: ## Sui Move tests in parallel groups (SUI_SEEDS=n fuzz seeds per property)
+	@$(PREFLIGHT) "sui move test"
+	./scripts/test-sui.sh $(or $(SUI_SEEDS),10)
 
 test-web: ## Web unit tests
 	cd apps/web && pnpm test
