@@ -1,5 +1,8 @@
 # Benchmark plan (benchmark machine)
 
+> **Superseded in part by ADR-0021 (zero budget, 2026-12-22): no machine will be rented.** The metric list, the run
+> procedure and the reporting rules below still apply, on free GitHub-hosted runners with that source stated.
+
 Nothing is rented or bought without the reviewer's explicit approval and a fresh price quote.
 The prices below are **planning estimates from 2026-12-13 knowledge and must be re-quoted** before approval.
 
