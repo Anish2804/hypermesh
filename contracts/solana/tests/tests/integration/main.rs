@@ -5,4 +5,5 @@ mod cu;
 mod escrow_lifecycle;
 mod escrow_negative;
 mod registry;
+mod shared_vectors;
 mod stateful_fuzz;
