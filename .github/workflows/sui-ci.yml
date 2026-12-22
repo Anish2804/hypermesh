@@ -5,15 +5,27 @@ on:
     paths: ["contracts/sui/**", ".github/workflows/sui-ci.yml"]
   pull_request:
     paths: ["contracts/sui/**", ".github/workflows/sui-ci.yml"]
+  schedule: [{ cron: "7 3 * * *" }] # nightly deep fuzz campaign (ADR-0012)
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
 env:
   SUI_VERSION: testnet-v1.86.0
+  # PRs: 200 seeds per property; main / nightly / dispatch: 1,000 (the depth in docs/SCORECARD.md)
+  FUZZ_SEEDS: ${{ github.event_name == 'pull_request' && '200' || '1000' }}
 jobs:
-  move:
+  test:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: unit + coverage, filter: "", coverage: true }
+          - { name: fuzz escrow, filter: random_lifecycles_match_model }
+          - { name: fuzz orderbook, filter: matches_reference_book }
+    defaults: { run: { working-directory: contracts/sui } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
@@ -21,12 +33,62 @@ jobs:
         with: { path: ~/.local/bin/sui, key: "sui-${{ env.SUI_VERSION }}" }
       - name: Install sui (extract only the CLI binary from the release archive)
         if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
         run: |
-          mkdir -p ~/.local/bin /tmp/sui
+          mkdir -p ~/.local/bin sui
           curl -fsSL "https://github.com/MystenLabs/sui/releases/download/${SUI_VERSION}/sui-${SUI_VERSION}-ubuntu-x86_64.tgz" \
-            | tar -xz -C /tmp/sui ./sui
-          install -m 0755 /tmp/sui/sui ~/.local/bin/sui
+            | tar -xz -C sui ./sui
+          install -m 0755 sui/sui ~/.local/bin/sui
       - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - run: sui --version
-      - working-directory: contracts/sui
-        run: sui move build && sui move test
+      - run: sui --version && sui client --yes envs
+      - name: Tests with coverage gate (>= 95% per module)
+        if: matrix.coverage
+        run: |
+          set -o pipefail
+          sui move test --warnings-are-errors --coverage --rand-num-iters 3 | tee test.log
+          sui move coverage summary | tee coverage.log
+          sed 's/\x1b\[[0-9;]*m//g' coverage.log | awk '
+            /Module coverage:/ { n++; if ($NF + 0 < 95) bad = 1 }
+            END { if (n != 5 || bad) { print "coverage gate failed (" n " modules)"; exit 1 } }'
+          { echo '### Sui Move tests'; grep 'Test result' test.log; echo '```'
+            grep -A1 '^Module' coverage.log; grep 'Move Coverage:' coverage.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fuzz (${{ env.FUZZ_SEEDS }} seeds)
+        if: ${{ !matrix.coverage }}
+        run: |
+          set -o pipefail
+          sui move test "${{ matrix.filter }}" --rand-num-iters "$FUZZ_SEEDS" | tee test.log
+          grep -q 'Total tests: 1; passed: 1' test.log
+          echo "${{ matrix.name }}: $FUZZ_SEEDS seeds, 0 failures" >> "$GITHUB_STEP_SUMMARY"
+
+  prove:
+    name: formal specs (Sui Prover)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Tap commit that publishes sui-prover 3.1.1 (bottle sha256 is in the formula).
+      PROVER_TAP_COMMIT: 6c4a3cbb1ef2d1dcbd914e61aef122bff0fae622
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned prover
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew tap asymptotic-code/sui-prover
+          tap="$(brew --repository asymptotic-code/sui-prover)"
+          git -C "$tap" fetch -q origin "$PROVER_TAP_COMMIT" && git -C "$tap" checkout -q "$PROVER_TAP_COMMIT"
+          brew trust asymptotic-code/sui-prover 2>/dev/null || true
+          brew install asymptotic-code/sui-prover/sui-prover
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+      - name: Prove
+        working-directory: contracts/sui/specs
+        run: |
+          set -o pipefail
+          sui-prover --version
+          sui-prover --timeout 120 --no-counterexample-trace 2>&1 | tee prover.log
+      - name: Summary
+        if: always()
+        working-directory: contracts/sui/specs
+        run: |
+          { echo '### Sui Prover'; echo '```'; sed 's/\x1b\[[0-9;]*m//g' prover.log | tail -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
