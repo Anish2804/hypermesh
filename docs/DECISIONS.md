@@ -240,3 +240,43 @@ any divergence between model and chain fails. We checked that it catches injecte
 deadline and a wrong slash amount were both caught within 64 cases. It runs the real SBF binaries, not host builds.
 **Rejected for now:** Trident (re-evaluate in Phase 11 for coverage-guided fuzzing of instruction data),
 and Mollusk (single-instruction harness; LiteSVM covers multi-instruction flows and CPIs).
+
+## ADR-0021: Zero budget
+**Status:** Accepted (reviewer decision, 2026-12-22)
+**Context:** The reviewer does not want to spend any money on this project. BENCHMARK_PLAN.md assumed a rented
+machine, and Phase 12 assumed backend hosting that might cost money.
+**Decision:** Nothing paid, and no trials that need a card and can start billing. The repo stays public, so
+standard GitHub-hosted runners are free. Testnet tokens come from faucets, RPC from free tiers. No machine is rented.
+**Consequences:**
+- Scorecard rows with `Source = bench` can't be measured as planned. **Proposed, to confirm before Phase 7:** measure
+  them on a GitHub-hosted runner with at least 5 runs and the spread, labelled "shared CI runner", and never present
+  them as dedicated-hardware numbers. Rows whose noise makes them meaningless stay "not yet measured".
+- LL-3 (< 1 ms p99) and other latency targets may be missed on shared runners. They are reported as measured.
+- Phase 12 hosting must fit free tiers. If the always-on services don't, the public demo uses REPLAY data
+  (labelled) and the full stack runs locally with `make up`.
+
+## ADR-0022: Sui Move design choices (Phase 3)
+**Status:** Accepted (2026-12-22)
+1. **One shared object per intent.** The `Intent` holds the escrowed `Balance<T>` and the `Bond<S>` themselves.
+   Solvency (INV-1) holds per object by construction, and after `open` a transition only reads the `Escrow`, so
+   unrelated intents don't contend. Alternative: a table inside one shared escrow (every intent would serialize).
+2. **Derived objects as replay guard.** Intent and solver-account ids are derived from (parent, key) with
+   `sui::derived_object`, the equivalent of a PDA. A used key stays recorded in the parent, so an order can't be reopened.
+3. **The bond is a linear resource.** `Bond` has no `drop`, and only `release` and `slash` consume it. Both are
+   `public(package)`, which replaces the "bound escrow authority" check of the EVM and Solana registries.
+4. **Capabilities instead of admin addresses.** `SetupCap` (consumed once) prevents initialization front-running;
+   `AdminCap` is transferable. Trade-off: no two-step admin transfer; sending the cap to a wrong address loses it.
+5. **Same byte encoding as Solana** for intent ids and attestations. Sui's `ecrecover` hashes the message itself, so
+   the contract passes the preimage; attesters still sign the same 32-byte digest. Golden vectors made with
+   Foundry's `cast` are checked by both test suites.
+6. **Token id of a Sui coin** = keccak256 of its canonical type string. EVM and Solana orders use it as `outputToken`.
+7. **Order book: bitmap of ticks + linked FIFO levels**, with prices in ticks and quantities in lots so trades are exact.
+   A sorted vector of levels was rejected: it costs O(n) and can be filled with dust levels to block the book.
+8. **`&Clock` parameters are kept** although framework 1.86 adds `clock::borrow()`; both are supported, and the
+   pinned prover bundles its own framework version.
+9. **Prover:** external Sui Prover 3.1.1 (assumption A4 confirmed), pinned by Homebrew tap commit, CI only. Specs are in
+   the sibling package `contracts/sui/specs`, which is never published.
+10. **Fuzzing limit:** Move tests can't catch an abort, so the fuzz tests skip illegal actions instead of trying them
+    (weaker than ADR-0020). Every abort code has its own negative test.
+11. **Open before any deployment (Phase 4):** the package upgrade policy. Old package versions stay callable on shared
+    objects, so an upgradeable release needs a version field; an immutable one doesn't.

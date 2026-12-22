@@ -26,13 +26,13 @@ domain-separated attestations, timelocked committee rotation), mocks.
   replay impossible) green at CI depth (fuzz ≥ 10k, invariants ≥ 1k runs × depth ≥ 50); coverage
   ≥ 95% on core; Slither + Aderyn 0 high/medium; gas snapshot committed.
 
-## Phase 2: Solana programs `[x]` (pending CI, merge and reviewer "go")
+## Phase 2: Solana programs `[x]` (tag phase-2-complete)
 Anchor `intent_escrow` + `solver_registry`; Pinocchio variant of the hottest instruction.
 - **Gate:** 100% instruction coverage with negative tests for every constraint; account-validation
   checklist per instruction (docs/security); Trident (or documented equivalent) fuzz campaign running;
   CU table Anchor vs Pinocchio with methodology.
 
-## Phase 3: Sui Move `[ ]`
+## Phase 3: Sui Move `[~]`
 `intent_escrow`, `solver_registry`, `orderbook` (price-time priority, partial fills, cancel, fees).
 - **Gate:** `sui move test` with coverage report; negative tests for every abort code; prover specs
   run with an honest verified/unverified list.
