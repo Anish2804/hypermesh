@@ -1,0 +1,12 @@
+[package]
+name = "hypermesh_specs"
+edition = "2024"
+license = "MIT"
+
+# Formal specifications for ../sources, checked by the external Sui Prover (ADR-0022).
+# Never published.
+[dependencies]
+hypermesh = { local = ".." }
+
+[addresses]
+hypermesh_specs = "0x0"
