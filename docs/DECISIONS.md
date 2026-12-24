@@ -302,3 +302,20 @@ standard GitHub-hosted runners are free. Testnet tokens come from faucets, RPC f
    intents are relayed; the Solana and Sui escrows are complete but have no relayer path yet.
 10. **Deferred again:** the ERC-7683 resolver adapter (ADR-0004) and signed, gasless orders on Solana. Neither is needed
     for the settlement path, and both need a user-facing client first (Phase 10).
+
+## ADR-0024: DeFi modules (Phase 5)
+**Status:** Accepted (2026-12-24)
+1. **Flash funding from the Uniswap v4 PoolManager.** Taking and returning tokens within one `unlock` is free, and v4
+   swaps happen in the same callback. Alternatives: Aave flash loans cost a fee, and Balancer would add a dependency.
+   Balancer v3 is therefore not used.
+2. **Typed hops instead of arbitrary calls.** `FlashExecutor` can only swap on Uniswap v2, v3 and v4. A mistake or a
+   stolen searcher key can't be turned into approvals or calls to other contracts. Trade-off: a new venue needs a new
+   contract.
+3. **Profit or revert, measured by balance.** Zero profit reverts as well. Losses revert with `Loss` before the repayment,
+   because USDT burns all remaining gas on a failed transfer.
+4. **The contracts refuse to deploy under chain id 1** (ADR-0001). Fork tests run mainnet state under chain id 31337.
+5. **VolatilityFeeHook** has no owner, no funds and no hook fee; threat notes in docs/security/volatility-fee-hook.md.
+6. **v4-core is pinned to v4.0.0** and only its interfaces, types and libraries are compiled. Tests install the deployed
+   mainnet PoolManager bytecode, as with Permit2, because its source needs solc 0.8.26. v4-periphery is not needed.
+7. **Fork tests use block 26,564,000** over a free archive RPC. The liquidation is of a real position that was liquidated
+   on mainnet one block later. The arbitrage is induced by a labelled test account (ADR-0015).

@@ -18,7 +18,9 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
   Fill programs `intent_filler` (Solana, Sui); `hm-chains`, `hm-attester`, `hm-relayer`, `hm-solver`, `hm-cli`; harness
   `hm-e2e`; explorer `apps/web/src/app/intents`; spec docs/specs/fills.md; ADR-0023.
 - Nothing is deployed on a public network. Everything runs on local chains and in tests.
-- Next: Phase 5 (DeFi modules).
+- Phase 5 (DeFi modules): complete, tag `phase-5-complete`. `contracts/evm/src/defi` (FlashArbRouter, LiquidationVault,
+  VolatilityFeeHook), fork tests in `test/fork`; ADR-0024; docs/security/volatility-fee-hook.md.
+- Next: Phase 6 (data pipeline).
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -59,8 +61,8 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Solidity | solc 0.8.39, evm_version prague, via_ir |
 | Foundry | v1.10.1 |
 | OpenZeppelin | v5.7.0 (submodule) · forge-std v1.18.0 · Permit2 @ a9f1e5cd (canonical address 0x000000000022D473030F116dDEE9F6B43aC78BA3) |
-| Uniswap v4 | v4-core v4.0.0; v4-periphery by commit (no tags) (Phase 5) |
-| Aave | aave-v3-origin v3.7.0; Balancer v3 by commit (Phase 5) |
+| Uniswap v4 | v4-core v4.0.0 (submodule, interfaces and libraries only) |
+| Aave | minimal interface from aave-v3-origin v3.7.0; Balancer not used (ADR-0024) |
 | Rust | 1.100.1 (rust-toolchain.toml), edition 2024 |
 | Rust crates | revm 43.0.3, alloy 2.8.0, tokio 1.54.2, crossbeam 0.8.5, rtrb 0.4.1, simd-json 0.19.0, rdkafka 0.40.0, prost 0.14.6, sqlx 0.9.1, redis 1.8.5, axum 0.8.9, proptest 1.12.0, criterion 0.8.2, tracing 0.1.44, opentelemetry 0.33.1 |
 | Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), cargo-build-sbf 4.5.0 (separate crate since Agave 4.5; CI `cargo install`s it), Anchor 1.2.2 (`solana-v4` cohort), pinocchio 0.12.0 (+ pinocchio-token 0.8.0, pinocchio-system 0.7.1), LiteSVM 0.18.4, proptest 1.12.0 (model-based fuzz, ADR-0020; Trident 0.12.0 and mollusk-svm not used), Yellowstone gRPC v18.0.0 (Phase 6) |
@@ -81,6 +83,9 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 - Foundry: `forge lint` suppressions must sit directly above the line; when Slither also needs one, wrap the
   line in `forge-lint: disable-start/disable-end` and put the `slither-disable-next-line` comment directly above it.
 - `forge coverage` needs `--ir-minimum` (via_ir); it misattributes `pause()`/`unpause()` as uncovered.
+- With `via_ir`, `block.timestamp` is read once per function: in tests use `vm.getBlockTimestamp()` after a `vm.warp`.
+- Free RPCs: `eth.drpc.org` has archive state but 100-block log ranges; `rpc.mevblocker.io` has old logs in wide ranges;
+  publicnode keeps only recent state and logs.
 - Solana: `contracts/solana` is its own Cargo workspace (excluded from the root one). Program-id keypairs live in
   `~/.config/hypermesh/solana-keys` (never in the repo); copy them into `contracts/solana/target/deploy/` before
   `anchor build`. CI and `make build-solana` use `cargo build-sbf`, which needs no keypairs.
@@ -113,7 +118,7 @@ make bench                        # benchmark suites (per phase; publish only fr
 ```
 EVM (`cd contracts/evm`): `FOUNDRY_PROFILE=local forge test` (fast) · `FOUNDRY_PROFILE=ci forge test` (10k fuzz, 1k×64 invariants, ~40 s)
 · `FOUNDRY_PROFILE=gas forge test` (rewrites snapshots/IntentEscrow.json; commit intentional changes) · `forge lint -D warnings src`
-· `slither .` · `forge coverage --ir-minimum --no-match-coverage "(test|mocks|script)" --report summary`.
+· `FOUNDRY_PROFILE=fork forge test --threads 2` (pinned mainnet block, free RPC, cached) · `slither .` · `forge coverage --ir-minimum --no-match-coverage "(test|mocks|script)" --report summary`.
 Solana: `make build-solana` then `make test-solana` (or `cd contracts/solana && cargo test -p hm-solana-tests -- --nocapture`
 for the CU table; `PROPTEST_CASES=1000` for CI fuzz depth).
 Sui: `make test-sui` (`SUI_SEEDS=n` for fuzz depth; CI: 200 on PRs, 1,000 on main/nightly).
