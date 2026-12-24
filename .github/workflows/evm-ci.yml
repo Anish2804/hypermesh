@@ -35,7 +35,8 @@ jobs:
         run: FOUNDRY_PROFILE=gas FORGE_SNAPSHOT_CHECK=true forge test
 
   fork:
-    # Mainnet state at a pinned block, read-only. The RPC responses are cached, so reruns are offline.
+    # Mainnet state at a pinned block, read-only, from a free RPC with a rate limit. Every attempt
+    # keeps what it fetched. The tests are deterministic, so a real failure fails every attempt.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env: { FOUNDRY_PROFILE: fork }
@@ -49,7 +50,15 @@ jobs:
           path: ~/.foundry/cache/rpc
           key: fork-rpc-${{ hashFiles('contracts/evm/test/fork/**') }}
           restore-keys: fork-rpc-
-      - run: set -o pipefail; forge test --threads 2 -vv | tee fork.log
+      - run: |
+          set -o pipefail
+          for attempt in 1 2 3 4 5; do
+            forge test --threads 1 --compute-units-per-second 100 -vv | tee fork.log && exit 0
+            grep -q '429' fork.log || exit 1
+            echo "::notice::attempt $attempt hit the RPC rate limit"
+            sleep 30
+          done
+          exit 1
       - run: grep -E 'PASS|FAIL|SIMULATED' fork.log >> "$GITHUB_STEP_SUMMARY"
 
   coverage:
