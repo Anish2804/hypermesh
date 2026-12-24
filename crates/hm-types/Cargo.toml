@@ -12,3 +12,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy = { workspace = true, features = ["contract", "eip712", "k256", "serde", "sol-types"] }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+alloy = { workspace = true, features = ["signers", "signer-local"] }

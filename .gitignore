@@ -76,3 +76,4 @@ infra/**/volumes/
 *.swp
 .claude/settings.local.json
 contracts/sui/traces/
+/.local/

@@ -38,7 +38,7 @@ struct Fill {
     address escrow;
     /// Destination domain the fill happened on.
     uint64 destinationDomain;
-    /// 32-byte reference to the destination transaction (Sui digest; sha256 of the Solana signature).
+    /// 32-byte reference to the fill (Sui: transaction digest; Solana: fill record address).
     bytes32 destinationTxRef;
     /// Token actually delivered.
     bytes32 outputToken;
