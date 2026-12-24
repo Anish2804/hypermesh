@@ -1,12 +1,12 @@
 name: e2e
-# Phase 0 gate in CI: a fresh checkout brings the lite stack up healthy and passes the smoke checks.
-# Later phases add the automated E2E scenarios from docs/PLAN.md as further jobs.
+# stack-smoke: a fresh checkout brings the lite stack up healthy (Phase 0 gate).
+# settlement: cross-chain intents on local chains with injected faults and attacks (Phase 4 gate).
 on:
   push:
     branches: [main]
-    paths: ["docker-compose.yml", "Makefile", "scripts/**", "infra/**", ".github/workflows/e2e.yml"]
+    paths: ["docker-compose.yml", "Makefile", "scripts/**", "infra/**", "contracts/**", "crates/**", "Cargo.lock", ".github/workflows/e2e.yml"]
   pull_request:
-    paths: ["docker-compose.yml", "Makefile", "scripts/**", "infra/**", ".github/workflows/e2e.yml"]
+    paths: ["docker-compose.yml", "Makefile", "scripts/**", "infra/**", "contracts/**", "crates/**", "Cargo.lock", ".github/workflows/e2e.yml"]
   schedule: [{ cron: "41 3 * * *" }]
   workflow_dispatch:
 permissions: { contents: read }
@@ -29,3 +29,71 @@ jobs:
         run: docker compose --profile full logs --tail=200
       - if: always()
         run: docker compose --profile full down -v
+
+  settlement:
+    name: settlement (${{ matrix.destination }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { destination: [solana, sui] }
+    env:
+      HM_SKIP_PREFLIGHT: "1"
+      FOUNDRY_VERSION: v1.10.1
+      AGAVE_VERSION: v4.5.0
+      # sha256 from the GitHub release asset digest (same as solana-ci)
+      AGAVE_SHA256: cac2dbc6ac279d0742baa5750d6ce09fded5fbac18409afce862ff97b56ceb5f
+      CARGO_BUILD_SBF_VERSION: 4.5.0
+      SUI_VERSION: testnet-v1.86.0
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: { version: "${{ env.FOUNDRY_VERSION }}" }
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: forge build --root contracts/evm
+      - uses: actions/cache@v6
+        if: matrix.destination == 'solana'
+        with:
+          path: |
+            ~/.cargo/bin/cargo-build-sbf
+            ~/.cache/solana
+            contracts/solana/target
+          key: e2e-solana-${{ env.AGAVE_VERSION }}-${{ hashFiles('contracts/solana/Cargo.lock') }}
+      - name: Solana tools and fill program
+        if: matrix.destination == 'solana'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/agave.tar.bz2" "https://github.com/anza-xyz/agave/releases/download/${AGAVE_VERSION}/solana-release-x86_64-unknown-linux-gnu.tar.bz2"
+          echo "${AGAVE_SHA256}  $RUNNER_TEMP/agave.tar.bz2" | sha256sum -c -
+          tar -xjf "$RUNNER_TEMP/agave.tar.bz2" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/solana-release/bin:$PATH"
+          echo "$RUNNER_TEMP/solana-release/bin" >> "$GITHUB_PATH"
+          cargo-build-sbf --version 2>/dev/null | grep -q "${CARGO_BUILD_SBF_VERSION}" ||
+            cargo install --locked cargo-build-sbf --version "=${CARGO_BUILD_SBF_VERSION}"
+          cd contracts/solana
+          cargo build-sbf --manifest-path programs/intent_filler/Cargo.toml --sbf-out-dir target/deploy
+      - uses: actions/cache@v6
+        if: matrix.destination == 'sui'
+        id: sui
+        with: { path: ~/.local/bin/sui, key: "sui-${{ env.SUI_VERSION }}" }
+      - name: Install sui
+        if: matrix.destination == 'sui' && steps.sui.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/bin
+          curl -fsSL "https://github.com/MystenLabs/sui/releases/download/${SUI_VERSION}/sui-${SUI_VERSION}-ubuntu-x86_64.tgz" |
+            tar -xz -C ~/.local/bin ./sui
+      - name: Build the Move package
+        if: matrix.destination == 'sui'
+        run: |
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          sui client --yes envs
+          cd contracts/sui && sui move build
+      - run: cargo build -p hm-e2e --locked
+      - name: 200 intents with faults, then the attack suite
+        run: scripts/e2e.sh ${{ matrix.destination }} --intents 200 --timeout 900
+      - if: always()
+        run: |
+          { echo '```json'; cat .local/e2e/report-*.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 50 .local/e2e/*.log
