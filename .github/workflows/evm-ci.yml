@@ -35,30 +35,17 @@ jobs:
         run: FOUNDRY_PROFILE=gas FORGE_SNAPSHOT_CHECK=true forge test
 
   fork:
-    # Mainnet state at a pinned block, read-only, from a free RPC with a rate limit. Every attempt
-    # keeps what it fetched. The tests are deterministic, so a real failure fails every attempt.
+    # Mainnet state at a pinned block, recorded by scripts/record-fork.py. Offline, because free RPCs
+    # throttle the addresses of GitHub's runners.
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     env: { FOUNDRY_PROFILE: fork }
     steps:
       - uses: actions/checkout@v7
         with: { submodules: true }
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
-        with: { version: "${{ env.FOUNDRY_VERSION }}", cache: false }
-      - uses: actions/cache@v6
-        with:
-          path: ~/.foundry/cache/rpc
-          key: fork-rpc-${{ hashFiles('contracts/evm/test/fork/**') }}
-          restore-keys: fork-rpc-
-      - run: |
-          set -o pipefail
-          for attempt in 1 2 3 4 5; do
-            forge test --threads 1 --compute-units-per-second 100 -vv | tee fork.log && exit 0
-            grep -q '429' fork.log || exit 1
-            echo "::notice::attempt $attempt hit the RPC rate limit"
-            sleep 30
-          done
-          exit 1
+        with: { version: "${{ env.FOUNDRY_VERSION }}" }
+      - run: set -o pipefail; forge test -vv | tee fork.log
       - run: grep -E 'PASS|FAIL|SIMULATED' fork.log >> "$GITHUB_STEP_SUMMARY"
 
   coverage:

@@ -118,7 +118,8 @@ make bench                        # benchmark suites (per phase; publish only fr
 ```
 EVM (`cd contracts/evm`): `FOUNDRY_PROFILE=local forge test` (fast) · `FOUNDRY_PROFILE=ci forge test` (10k fuzz, 1k×64 invariants, ~40 s)
 · `FOUNDRY_PROFILE=gas forge test` (rewrites snapshots/IntentEscrow.json; commit intentional changes) · `forge lint -D warnings src`
-· `FOUNDRY_PROFILE=fork forge test --threads 2` (pinned mainnet block, free RPC, cached) · `slither .` · `forge coverage --ir-minimum --no-match-coverage "(test|mocks|script)" --report summary`.
+· `FOUNDRY_PROFILE=fork forge test` (recorded mainnet state; set `ETH_RPC_URL=https://eth.drpc.org` for a live fork; after changing
+those tests run `scripts/record-fork.py`) · `slither .` · `forge coverage --ir-minimum --no-match-coverage "(test|mocks|script)" --report summary`.
 Solana: `make build-solana` then `make test-solana` (or `cd contracts/solana && cargo test -p hm-solana-tests -- --nocapture`
 for the CU table; `PROPTEST_CASES=1000` for CI fuzz depth).
 Sui: `make test-sui` (`SUI_SEEDS=n` for fuzz depth; CI: 200 on PRs, 1,000 on main/nightly).
