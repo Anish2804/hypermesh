@@ -1,4 +1,4 @@
-# Solana account-validation checklist (Phase 2)
+# Solana account-validation checklist (Phases 2 and 4)
 
 For every instruction and every account, this lists the check that enforces it and the test that proves
 the check fires. Anchor's `Account<T>` types check the **owner program** and the **8-byte discriminator**.
@@ -74,3 +74,14 @@ Legend: **S** signer · **W** writable · **O/D** owner + discriminator (typed a
 Instruction coverage: all 16 escrow and 9 registry instructions are exercised by a passing test and by at
 least one negative test. Registry `lock_bond`, `release_bond` and `slash` run via escrow CPI. The
 stateful fuzz (`stateful_fuzz.rs`) covers every lifecycle instruction under random interleavings.
+
+## intent_filler (Phase 4)
+| Instruction | Account | Checks | Negative test |
+|---|---|---|---|
+| fill | filler | S, W | n/a: pays the output, rent and fee |
+| | mint | O/D | `filler::token_accounts_must_match_mint_and_owner` |
+| | filler_token | T: mint = `mint`, owner = `filler` | `filler::token_accounts_must_match_mint_and_owner` |
+| | recipient | unchecked; only its key is used, as owner of `recipient_token` | n/a: any address may receive |
+| | recipient_token | T: mint = `mint`, owner = `recipient`; any account, not only the associated one | `filler::token_accounts_must_match_mint_and_owner`, `…paying_yourself_from_the_same_account_is_rejected` |
+| | record | PDA `["fill", intent_id, solver]`, `init` (once) | `filler::second_fill_by_the_same_solver_fails`, `…another_solver_cannot_block_the_claiming_solver` |
+| | args | amount > 0; signature recovers to `solver` over program, intent and filler; low s | `filler::zero_amount_is_rejected`, `…a_fill_cannot_be_recorded_in_another_solvers_name`, `…malformed_signatures_are_rejected` |

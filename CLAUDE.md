@@ -14,8 +14,11 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
 - Phase 3 (Sui Move): complete, tag `phase-3-complete`.
   `intent_escrow`, `solver_registry`, `attestation`, `orderbook`, `tick_bitmap` in `contracts/sui`; prover specs in
   `contracts/sui/specs`; spec docs/specs/sui-contracts.md; checklist docs/security/sui-checklist.md.
-- Nothing is deployed anywhere (EVM in Foundry tests, Solana in LiteSVM tests, Sui in Move tests).
-- Next: Phase 4 (cross-chain settlement, MVP cut 1). Decide the Sui package upgrade policy first (ADR-0022 item 11).
+- Phase 4 (cross-chain settlement, MVP cut 1): complete, tag `phase-4-complete`.
+  Fill programs `intent_filler` (Solana, Sui); `hm-chains`, `hm-attester`, `hm-relayer`, `hm-solver`, `hm-cli`; harness
+  `hm-e2e`; explorer `apps/web/src/app/intents`; spec docs/specs/fills.md; ADR-0023.
+- Nothing is deployed on a public network. Everything runs on local chains and in tests.
+- Next: Phase 5 (DeFi modules).
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -46,6 +49,8 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Kafka (external) | 18092 |
 | Solana RPC / WS / faucet | 18899 / 18900 / 18990 (gossip 18001, dynamic 18002-18030) |
 | Sui RPC / faucet | 19000 / 19123 |
+| Relayer API / attesters | 18100 / 18101+ |
+| E2E Anvil (`scripts/e2e.sh`) | 18546 |
 | Reserved (later phases) | API 18080, ML serving 18081, schema registry 18085, Prometheus 18090, Grafana 18300, web 18000 |
 
 ## Pinned versions (verified 2026-12-13 against registries / GitHub releases)
@@ -88,6 +93,11 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 - Sui Prover runs in CI only (`sui-ci` job "formal specs"). `gitleaks dir` is very slow here because it reads the Rust
   `target` folders; `gitleaks git --staged` covers what is about to be committed.
 
+- **Port 18545 may be another project's Anvil** (`agentrail-anvil` uses it too). Check `docker ps` before pointing
+  anything at it. `hm-e2e` moves the chain's clock, so it has no default RPC and the script starts its own node.
+- Anvil gives every block a new second, so instant mining runs its clock ahead of real time and of Solana and Sui.
+  The harness uses instant blocks for setup only, then 1 s blocks.
+
 ## Commands
 ```bash
 ./scripts/install-toolchains.sh   # user-space toolchains (no sudo)
@@ -107,6 +117,8 @@ EVM (`cd contracts/evm`): `FOUNDRY_PROFILE=local forge test` (fast) · `FOUNDRY_
 Solana: `make build-solana` then `make test-solana` (or `cd contracts/solana && cargo test -p hm-solana-tests -- --nocapture`
 for the CU table; `PROPTEST_CASES=1000` for CI fuzz depth).
 Sui: `make test-sui` (`SUI_SEEDS=n` for fuzz depth; CI: 200 on PRs, 1,000 on main/nightly).
+Cross-chain: `make e2e DEST=solana` or `DEST=sui`, one at a time (`scripts/e2e.sh sui --intents 50` is ~1 min; reports in
+`.local/e2e/`; `--serve 127.0.0.1:18100` keeps the chains up for the explorer and `hm`).
 Per toolchain: `cd contracts/evm && FOUNDRY_PROFILE=local forge test` · `cargo test --workspace` ·
 `cd contracts/sui && sui move test` · `cd ml && uv run pytest` · `cd apps/web && pnpm test`.
 

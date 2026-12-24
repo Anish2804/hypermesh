@@ -20,8 +20,10 @@ Test names are in `contracts/sui/tests`.
 | Rounding leaks | Lots and ticks are exact; the fee rounds up | `fee_amount_spec`, order book fuzz |
 | Unbounded loops | `max_matches` ≤ 100; best price costs at most three words | `rejects_large_match_limit` |
 | Crossed book | Crossing remainder is returned | `match_limit_returns_crossing_remainder`, order book fuzz |
+| Fill recorded in another solver's name | Solver recovered from a signature over filler object, intent and sender | `rejects_a_signature_by_another_key`, `rejects_a_stolen_signature` |
+| Second fill, or a fill that blocks the claiming solver | Record derived from (intent, solver), frozen | `rejects_second_fill_by_the_same_solver`, `another_solver_cannot_block_the_claiming_solver` |
 
 ## Accepted risks
 - The committee is trusted (ADR-0005).
 - Losing the `AdminCap` can't trap user funds, but it ends configuration and committee rotation.
-- The upgrade policy is undecided (ADR-0022 item 11). It must be settled before any deployment.
+- The package is published immutable (ADR-0023), so a bug needs a new package.
