@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../contracts/sui"
 seeds="${1:-10}"
 out="${XDG_CACHE_HOME:-$HOME/.cache}/hypermesh/sui-build"
 # Every test module must match exactly one group; the count check below catches a missed one.
-groups=(attestation_tests:: solver_registry_tests:: tick_bitmap_tests:: intent_escrow_ orderbook_tests::)
+groups=(attestation_tests:: solver_registry_tests:: tick_bitmap_tests:: intent_filler_tests:: intent_escrow_ orderbook_tests::)
 declared=$(grep -hoE '^#\[(test|random_test)\b' tests/*.move | wc -l)
 
 run() {
