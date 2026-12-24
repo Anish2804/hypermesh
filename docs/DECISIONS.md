@@ -320,3 +320,15 @@ standard GitHub-hosted runners are free. Testnet tokens come from faucets, RPC f
 7. **Fork tests use block 26,564,000**, recorded by `scripts/record-fork.py` as the accounts and slots the tests read,
    because free RPCs throttle CI. With `ETH_RPC_URL` they run on a live fork and must give the same profits. The liquidation is of a real position that was liquidated
    on mainnet one block later. The arbitrage is induced by a labelled test account (ADR-0015).
+
+## ADR-0025: Testnet deployment (brought forward from Phase 12)
+**Status:** Accepted (reviewer asked for it on 2026-12-24)
+1. **Scope:** the settlement path only, on Sepolia, Solana devnet and Sui testnet. The DeFi contracts and the Solana and Sui
+   escrows stay undeployed, because no service uses them yet.
+2. **Test tokens without value.** Sepolia uses `MockERC20`, whose `mint` is open to everyone, and devnet a mint of our own.
+3. **One operator.** All three attester keys and the solver, relayer and owner keys are throwaway keys on one laptop, and the
+   services run only during a measurement. The 2-of-3 committee shows the mechanism, not real decentralization.
+4. **SBPF v3** for all Solana programs, because devnet rejects new v0-v2 programs (SIMD-0500).
+5. **Latency (XC-1, XC-2) is recorded as `dev laptop`** and not published, like every latency (ADR-0021), although block times
+   and finality of the public chains dominate it.
+6. **Open for Phase 12:** source verification on explorers, hosted services, separate operators.

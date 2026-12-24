@@ -71,6 +71,10 @@ is excluded. Missed targets are published with the real number and an explanatio
   (about 75,000 of the 111,350 at 3-of-5). Every measured instruction fits the default 200,000 CU per instruction. A settle
   with 7 or more signatures (about 187k at 6, 212k at 7) needs a compute-budget instruction. The Anchor
   overhead on `open` is mostly account deserialization and validation plus the borsh instruction decoding.
-- **Variance seen:** `report_invalid_fill` and `refund_claimed` vary by tens of CU between runs (input-dependent
+- **SBPF version:** v3. cargo-build-sbf 4.5.0 builds v3 by default, and CI passes `--arch v3` explicitly since 2026-12-24.
+  [Run 51658626638](https://github.com/Anish2804/hypermesh/actions/runs/51658626638) reproduces the table, apart from the
+  variance below.
+- **Variance seen:** `claim` pays the same 1,500 CU per extra bump iteration (41,336 in that run, 10 iterations more).
+  `report_invalid_fill` and `refund_claimed` vary by tens of CU between runs (input-dependent
   comparisons). A dev-laptop build with cargo-build-sbf 4.1.0 gives Pinocchio `open` = 11,998, a different binary,
   so it's not comparable with the CI number above.

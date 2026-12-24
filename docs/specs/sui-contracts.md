@@ -1,6 +1,7 @@
 # Sui contracts: spec
 
-Package `contracts/sui` (Move 2024). **Nothing is deployed.** The intent lifecycle, states and slashing rules are
+Package `contracts/sui` (Move 2024). Deployed on Sui testnet (`deployments/testnet.json`);
+only the fill module is used there so far. The intent lifecycle, states and slashing rules are
 those of the EVM escrow (intent-lifecycle.md, slashing.md). This page covers what is specific to Sui.
 
 | Module | Purpose |
