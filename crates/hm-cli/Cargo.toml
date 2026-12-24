@@ -1,0 +1,25 @@
+[package]
+name = "hm-cli"
+description = "Command-line client: open an intent, watch it settle."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "hm"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+alloy = { workspace = true, features = ["contract", "network", "provider-http", "signers", "signer-local"] }
+clap.workspace = true
+hm-chains.workspace = true
+hm-types.workspace = true
+solana-pubkey.workspace = true
+sui-sdk-types.workspace = true
+tokio.workspace = true
