@@ -40,7 +40,7 @@ solana-instruction = "4"
 solana-keypair = "3.1.2"
 solana-pubkey = "4"
 solana-signer = "3.0.1"
-solana-transaction = { version = "4.1.5", features = ["serde", "wincode"] }
+solana-transaction = { version = "6.0.0", features = ["serde", "wincode"] }
 sui-crypto = { version = "=0.5.0", features = ["ed25519"] }
 sui-rpc = "=0.5.0"
 sui-sdk-types = { version = "=0.5.0", features = ["serde", "hash"] }
