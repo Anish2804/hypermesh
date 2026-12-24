@@ -37,12 +37,14 @@ Anchor `intent_escrow` + `solver_registry`; Pinocchio variant of the hottest ins
 - **Gate:** `sui move test` with coverage report; negative tests for every abort code; prover specs
   run with an honest verified/unverified list.
 
-## Phase 4: Cross-chain settlement `[ ]` (FIRST MAJOR MILESTONE, MVP CUT 1)
+## Phase 4: Cross-chain settlement `[x]` (FIRST MAJOR MILESTONE, MVP CUT 1)
 Relayer, 3 attesters (separate keys), reference solver plus bad-solver mode, SDK/CLI, basic intent explorer.
 - **Gate:** automated E2E: EVM→Solana filled+settled; EVM→Sui filled+settled; timeout refund;
   duplicate fill rejected; replayed attestation rejected; unbonded solver rejected; bad solver slashed;
   attester minority compromise cannot settle. ≥ 200 scripted intents with fault injection,
   ≥ 100 adversarial cases, 100% rejection / refund correctness.
+- **Result:** gate met on local chains (`hm-e2e`, docs/SCORECARD.md XC-3..6). Testnet latency (XC-1, XC-2) is still
+  open: it needs a testnet deployment.
 
 ## Phase 5: DeFi modules `[ ]`
 Uniswap v4 hook(s), FlashArbRouter, LiquidationVault, fork tests at a pinned block.

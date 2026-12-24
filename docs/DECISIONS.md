@@ -280,3 +280,25 @@ standard GitHub-hosted runners are free. Testnet tokens come from faucets, RPC f
     (weaker than ADR-0020). Every abort code has its own negative test.
 11. **Open before any deployment (Phase 4):** the package upgrade policy. Old package versions stay callable on shared
     objects, so an upgradeable release needs a version field; an immutable one doesn't.
+
+## ADR-0023: Cross-chain settlement design (Phase 4)
+**Status:** Accepted (2026-12-24)
+1. **A fill program on each destination** instead of plain transfers. A transfer doesn't say which intent it is for, and
+   can't be limited to one per intent. Alternative: memo plus transfer, rejected because attesters would have to parse
+   arbitrary transactions.
+2. **The solver authenticates the fill with its EVM key**, checked on the destination (docs/specs/fills.md). Otherwise a
+   third party could get an honest solver slashed.
+3. **Attesters accept only (intent, solver, domain)** in a request and read everything they sign themselves.
+4. **Stateless services.** The origin escrow and the fill records are the database, so crash recovery is a re-read.
+   Trade-off: a restart rescans events from the deployment block, which needs an indexer or snapshots at large scale.
+5. **Solana `destinationTxRef` is the record address**, replacing "sha256 of the signature" (comment in `IntentTypes.sol`).
+6. **Sui package is published immutable** (closes ADR-0022 item 11). Old versions of an upgradeable package stay callable
+   on shared objects, and users would have to trust the upgrade key. Trade-off: a bug needs a new package, and open
+   intents finish on the old one. The EVM contracts have the same policy.
+7. **Own thin JSON-RPC client for Solana** instead of `solana-client`, which pulls in most of the validator's network
+   stack. Sui uses the official Rust SDK crates (0.5.0).
+8. **Signing is limited to chain ids 31337 and 11155111** in `hm_chains::evm::connect` (ADR-0001).
+9. **Known limits:** competing relayers can both pay gas for the same settlement; only one succeeds. Only EVM-origin
+   intents are relayed; the Solana and Sui escrows are complete but have no relayer path yet.
+10. **Deferred again:** the ERC-7683 resolver adapter (ADR-0004) and signed, gasless orders on Solana. Neither is needed
+    for the settlement path, and both need a user-facing client first (Phase 10).
