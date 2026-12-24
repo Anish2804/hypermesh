@@ -115,7 +115,9 @@ fun step_intent(w: &mut World, m: &mut Model, i: u64, action: u64, random: u64) 
             slashed(m, i);
         }
     } else if (action == 8) {
-        m.now = m.now + random % 3000;
+        // At least 1 s: the framework adds 1 ms per transaction to its own clock (under 1 s in a
+        // whole run), so a zero step would move time backwards and abort in the test clock.
+        m.now = m.now + 1 + random % 3000;
         w.set_time(m.now);
     }
 }
