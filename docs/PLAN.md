@@ -43,8 +43,8 @@ Relayer, 3 attesters (separate keys), reference solver plus bad-solver mode, SDK
   duplicate fill rejected; replayed attestation rejected; unbonded solver rejected; bad solver slashed;
   attester minority compromise cannot settle. ≥ 200 scripted intents with fault injection,
   ≥ 100 adversarial cases, 100% rejection / refund correctness.
-- **Result:** gate met on local chains (`hm-e2e`, docs/SCORECARD.md XC-3..6). Testnet latency (XC-1, XC-2) is still
-  open: it needs a testnet deployment.
+- **Result:** gate met on local chains (`hm-e2e`, docs/SCORECARD.md XC-3..6). Testnet latency (XC-1, XC-2)
+  was measured after Phase 5 on Sepolia, Solana devnet and Sui testnet (ADR-0025).
 
 ## Phase 5: DeFi modules `[x]`
 Uniswap v4 hook(s), FlashArbRouter, LiquidationVault, fork tests at a pinned block.

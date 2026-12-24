@@ -12,10 +12,12 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 [![web](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml)
 [![security](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml)
 
-> **Status: Phase 4 (cross-chain settlement).** An intent opened on an EVM chain is filled on Solana or Sui, attested
+> **Status: Phase 5 of 12 complete.** An intent opened on an EVM chain is filled on Solana or Sui, attested
 > by a 2-of-3 committee and settled, refunded or slashed, with crashing services and a lying attester in the loop.
-> This runs on **local chains only; nothing is deployed.** The engine, data pipeline and full console are *planned*,
-> not built yet. See [docs/PLAN.md](docs/PLAN.md) and [how fills are verified](docs/specs/fills.md).
+> The settlement path is deployed on **testnets only** (Sepolia, Solana devnet, Sui testnet; addresses in
+> [deployments/testnet.json](deployments/testnet.json)), with test tokens and a single operator running all services.
+> Flash arbitrage and liquidation contracts are tested on recorded mainnet state and deployed nowhere.
+> The engine, data pipeline and full console are *planned*, not built yet. See [docs/PLAN.md](docs/PLAN.md) and [how fills are verified](docs/specs/fills.md).
 
 ## What it will do
 1. A user signs a cross-chain swap **intent** (EIP-712) on an EVM chain; funds are escrowed.
@@ -47,6 +49,7 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 | Invalid-fill rejection over ≥ 100 adversarial cases | 550 / 550 rejected (540 on the origin by `eth_call`, each with the expected error; 10 second fills on the destinations; local chains) | CI, 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) |
 | Refund correctness | 120 / 120 refunds correct, 96 of them with the solver bond paid to the user (local chains) | CI, 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) |
 | Lost / double-settled intents in failure drills | 0 lost, 0 double-settled over 400 intents; every payout and origin balance checked (local chains) | CI, 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) |
+| Arbitrage and liquidation on mainnet state, profit or revert | 5 / 5 tests on recorded state of block 26,564,000 (SIMULATED): 2 liquidations of a real position, 2 arbitrages after an induced price gap, 1 healthy position rejected | CI, 2026-12-24 | [evm-ci run 51644090129](https://github.com/Anish2804/hypermesh/actions/runs/51644090129) (fork job) |
 | `make up` cold start, fresh clone (lite) | 41 s (images pulled, clean runner) | CI, 2026-12-13 | [e2e run 49086595462](https://github.com/Anish2804/hypermesh/actions/runs/49086595462) |
 | gitleaks findings | 0 (full history) | CI, 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) |
 | Trivy critical findings | 0 (fs scan: vuln, secret, misconfig) | CI, 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) |

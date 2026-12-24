@@ -17,7 +17,9 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
 - Phase 4 (cross-chain settlement, MVP cut 1): complete, tag `phase-4-complete`.
   Fill programs `intent_filler` (Solana, Sui); `hm-chains`, `hm-attester`, `hm-relayer`, `hm-solver`, `hm-cli`; harness
   `hm-e2e`; explorer `apps/web/src/app/intents`; spec docs/specs/fills.md; ADR-0023.
-- Nothing is deployed on a public network. Everything runs on local chains and in tests.
+- Testnets: Sepolia (escrow, registry, verifier), Solana devnet (`intent_filler`), Sui testnet (package); public addresses in
+  `deployments/testnet.json`, `scripts/testnet.sh balances|deploy|run`, throwaway keys in `~/.config/hypermesh/testnet`
+  (never in the repo), ADR-0025. The DeFi contracts and the Solana/Sui escrows are not deployed.
 - Phase 5 (DeFi modules): complete, tag `phase-5-complete`. `contracts/evm/src/defi` (FlashArbRouter, LiquidationVault,
   VolatilityFeeHook), fork tests in `test/fork`; ADR-0024; docs/security/volatility-fee-hook.md.
 - Next: Phase 6 (data pipeline).
@@ -91,6 +93,9 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
   `anchor build`. CI and `make build-solana` use `cargo build-sbf`, which needs no keypairs.
 - Anchor 1.2.2 + LiteSVM 0.18: use the `solana-v4` cohort (`default-features = false`), otherwise you get two
   incompatible `Pubkey` types. anchor-spl also needs `token_2022` for its constraint codegen.
+- Build SBF programs with `--arch v3`: devnet rejects new v0-v2 programs (SIMD-0500). cargo-build-sbf 4.5.0 (CI) defaults
+  to v3, the laptop's 4.1.0 to v0.
+- Public RPCs balance over nodes that can be a block apart, so "block range extends beyond current head" is transient.
 - Tests load `target/deploy/*.so`: rebuild the SBF programs after any program change, or the tests run stale code.
 
 - Sui: use `scripts/test-sui.sh` (parallel groups, own build dirs). Move tests can't catch aborts, `test_scenario` can't

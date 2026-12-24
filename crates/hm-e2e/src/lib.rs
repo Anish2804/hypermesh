@@ -21,6 +21,12 @@ pub fn unix_now() -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
+/// Nearest-rank percentile of non-empty, sorted samples. Rounds the rank up, so that a small sample
+/// doesn't hide its slowest values.
+fn percentile(sorted: &[u64], percent: usize) -> u64 {
+    sorted[(sorted.len() * percent).div_ceil(100).max(1) - 1]
+}
+
 /// Median and 95th percentile of open-to-settled time, from block timestamps.
 pub async fn latencies(escrow: &Escrow, book: &IntentBook) -> Res<BTreeMap<u64, (u64, u64)>> {
     let provider = escrow.contract.provider();
@@ -48,7 +54,24 @@ pub async fn latencies(escrow: &Escrow, book: &IntentBook) -> Res<BTreeMap<u64, 
         .into_iter()
         .map(|(domain, mut s)| {
             s.sort_unstable();
-            (domain, (s[(s.len() - 1) / 2], s[(s.len() - 1) * 95 / 100]))
+            (domain, (percentile(&s, 50), percentile(&s, 95)))
         })
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::percentile;
+
+    #[test]
+    fn percentile_is_nearest_rank() {
+        let ten: Vec<u64> = (1..=10).collect();
+        assert_eq!((percentile(&ten, 50), percentile(&ten, 95)), (5, 10));
+        let hundred: Vec<u64> = (1..=100).collect();
+        assert_eq!(
+            (percentile(&hundred, 50), percentile(&hundred, 95)),
+            (50, 95)
+        );
+        assert_eq!(percentile(&[7], 95), 7);
+    }
 }

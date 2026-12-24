@@ -7,8 +7,8 @@ HyperMesh-local identifiers (not EVM chain ids); the escrow owner enables each o
 | Id | Network | Status |
 |---|---|---|
 | 1001 | Solana localnet (`solana-test-validator`, `make svm-up`) | Phase 2 |
-| 1002 | Solana devnet | Phase 4 / 12 |
+| 1002 | Solana devnet | in use (`deployments/testnet.json`) |
 | 2001 | Sui localnet (`make up-sui`) | Phase 3 |
-| 2002 | Sui testnet | Phase 4 / 12 |
+| 2002 | Sui testnet | in use (`deployments/testnet.json`) |
 
 Ids 1–999 are reserved for EVM destinations (not used yet). Ids are never reused for another network.
