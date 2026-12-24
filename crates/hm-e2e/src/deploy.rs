@@ -1,4 +1,4 @@
-//! Deploys HyperMesh on local chains. Every key is a public Anvil key or generated for the run.
+//! Deploys HyperMesh on local chains and testnets.
 
 use std::path::Path;
 
@@ -84,8 +84,13 @@ async fn create(provider: &DynProvider, out: &Path, name: &str, args: Vec<u8>) -
 }
 
 /// Deploys and configures the EVM contracts.
-pub async fn origin(url: &str, out: &Path, committee: &[Address], domains: &[u64]) -> Res<Origin> {
-    let deployer = anvil_key(0)?;
+pub async fn origin(
+    url: &str,
+    deployer: PrivateKeySigner,
+    out: &Path,
+    committee: &[Address],
+    domains: &[u64],
+) -> Res<Origin> {
     let owner = deployer.address();
     let provider = connect(url, deployer).await?;
     let coin = |name: &str| (name.to_owned(), name.to_owned(), U256::from(6)).abi_encode_params();
@@ -150,19 +155,24 @@ impl Origin {
     }
 }
 
-/// Funds a new account and mints the output token to it.
+/// Mints the output token to a new account funded by the local faucet.
 pub async fn solana(reader: &SolanaReader) -> Res<(Keypair, solana_pubkey::Pubkey)> {
     let keypair = Keypair::new();
-    let program = reader.rpc.account(&reader.program, "confirmed").await?;
-    if program.is_none() {
-        return Err("the fill program is not in the validator's genesis".into());
-    }
     reader
         .rpc
         .airdrop(&keypair.pubkey(), 100_000_000_000)
         .await?;
-    let mint = create_test_mint(&reader.rpc, &keypair, u64::MAX / 2).await?;
+    let mint = solana_mint(reader, &keypair).await?;
     Ok((keypair, mint))
+}
+
+/// Creates a test token held by `keypair`.
+pub async fn solana_mint(reader: &SolanaReader, keypair: &Keypair) -> Res<solana_pubkey::Pubkey> {
+    let program = reader.rpc.account(&reader.program, "confirmed").await?;
+    if program.is_none() {
+        return Err("the fill program is not deployed".into());
+    }
+    Ok(create_test_mint(&reader.rpc, keypair, u64::MAX / 2).await?)
 }
 
 /// A new key with faucet coins.
