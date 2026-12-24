@@ -35,6 +35,9 @@ contract DefiForkTest is Test {
     address internal constant USDC = 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48;
     address internal constant USDT = 0xdAC17F958D2ee523a2206206994597C13D831ec7;
 
+    /// aave-v3-origin, Errors.HealthFactorNotBelowThreshold()
+    bytes4 internal constant HEALTH_FACTOR_NOT_BELOW_THRESHOLD = 0x930bb771;
+
     address internal owner = makeAddr("owner");
 
     function setUp() public {
@@ -141,7 +144,7 @@ contract DefiForkTest is Test {
         FlashExecutor.Hop[] memory hops = new FlashExecutor.Hop[](1);
         hops[0] = _hop(FlashExecutor.Venue.UniswapV4, address(0), USDT);
         vm.prank(owner);
-        vm.expectRevert();
+        vm.expectRevert(HEALTH_FACTOR_NOT_BELOW_THRESHOLD);
         vault.liquidate(WETH, USDT, makeAddr("nobody"), 1e6, hops, 0, block.timestamp);
     }
 }
