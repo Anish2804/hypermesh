@@ -10,12 +10,12 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
 ## Current status
 - Phase 0 (Foundation): complete, tag `phase-0-complete`.
 - Phase 1 (EVM intent core): complete, tag `phase-1-complete`.
-- **Phase 2 (Solana programs): implemented** on `phase-2/solana-programs`, awaiting CI, merge and reviewer "go".
-  `intent_escrow` + `solver_registry` (Anchor) and a Pinocchio `open` in `contracts/solana`;
-  spec docs/specs/solana-escrow.md; checklist docs/security/solana-account-validation.md.
-- Nothing is deployed anywhere (EVM in Foundry tests, Solana in LiteSVM tests).
-- Next: Phase 3 (Sui Move). It must match the intent lifecycle, the Fill fields, u64 amounts and the shared
-  secp256k1 committee (ADR-0005, ADR-0019 §3).
+- Phase 2 (Solana programs): complete, tag `phase-2-complete`.
+- **Phase 3 (Sui Move): implemented** on `phase-3/sui-move` (PR #14), awaiting CI, merge and reviewer "go".
+  `intent_escrow`, `solver_registry`, `attestation`, `orderbook`, `tick_bitmap` in `contracts/sui`; prover specs in
+  `contracts/sui/specs`; spec docs/specs/sui-contracts.md; checklist docs/security/sui-checklist.md.
+- Nothing is deployed anywhere (EVM in Foundry tests, Solana in LiteSVM tests, Sui in Move tests).
+- Next: Phase 4 (cross-chain settlement, MVP cut 1). Decide the Sui package upgrade policy first (ADR-0022 item 11).
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -24,8 +24,9 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
 4. Money = integer base units / fixed point. Floats only in clearly separated stats/ML code.
 5. Never invent addresses, program IDs, ABIs or versions; verify from official sources, else record an assumption.
 6. Only Anvil/throwaway keys in `.env.example`; real keys only in gitignored `.env`. Never print or commit secrets.
-7. Laptop numbers are "dev laptop" only; public numbers come from the benchmark machine (docs/BENCHMARK_PLAN.md).
+7. Laptop numbers are "dev laptop" only and never public. No benchmark machine will be rented (rule 9); see ADR-0021.
 8. Don't start phase N+1 until phase N is green, committed, scored, and the reviewer says "go".
+9. **Zero budget (ADR-0021):** nothing paid, no trials that can start billing. Free tiers, faucets, CI and the laptop only.
 
 ## Dev machine constraints (docs/ENVIRONMENT.md)
 8 GB laptop, WSL2 (~4.8 GiB visible, 4 vCPU), shared with two other Claude sessions.
@@ -82,6 +83,11 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
   incompatible `Pubkey` types. anchor-spl also needs `token_2022` for its constraint codegen.
 - Tests load `target/deploy/*.so`: rebuild the SBF programs after any program change, or the tests run stale code.
 
+- Sui: use `scripts/test-sui.sh` (parallel groups, own build dirs). Move tests can't catch aborts, `test_scenario` can't
+  take a shared object twice in one transaction, and the test clock can't go backwards, even across worlds in one test.
+- Sui Prover runs in CI only (`sui-ci` job "formal specs"). `gitleaks dir` is very slow here because it reads the Rust
+  `target` folders; `gitleaks git --staged` covers what is about to be committed.
+
 ## Commands
 ```bash
 ./scripts/install-toolchains.sh   # user-space toolchains (no sudo)
@@ -100,6 +106,7 @@ EVM (`cd contracts/evm`): `FOUNDRY_PROFILE=local forge test` (fast) · `FOUNDRY_
 · `slither .` · `forge coverage --ir-minimum --no-match-coverage "(test|mocks|script)" --report summary`.
 Solana: `make build-solana` then `make test-solana` (or `cd contracts/solana && cargo test -p hm-solana-tests -- --nocapture`
 for the CU table; `PROPTEST_CASES=1000` for CI fuzz depth).
+Sui: `make test-sui` (`SUI_SEEDS=n` for fuzz depth; CI: 200 on PRs, 1,000 on main/nightly).
 Per toolchain: `cd contracts/evm && FOUNDRY_PROFILE=local forge test` · `cargo test --workspace` ·
 `cd contracts/sui && sui move test` · `cd ml && uv run pytest` · `cd apps/web && pnpm test`.
 
