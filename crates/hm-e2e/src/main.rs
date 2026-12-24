@@ -4,28 +4,28 @@
 //! `scripts/e2e.sh` starts the chains. All amounts and latencies are from local test chains.
 
 mod attacks;
-mod deploy;
 mod faults;
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 use alloy::primitives::{Address, B256, Bytes, U256, keccak256};
 use alloy::providers::ext::AnvilApi;
 use alloy::signers::local::PrivateKeySigner;
 use attacks::{Attacker, Results, total, valid_fill};
 use clap::Parser;
-use deploy::{BOND, COMMITTEE, GRACE, Origin, anvil_key};
 use faults::{Counters, Rng, crash_loop, flaky_attester, lying_attester};
 use hm_attester::Attester;
 use hm_chains::cli::DestinationArgs;
-use hm_chains::evm::{Escrow, Intent, IntentBook, confirm, submit};
+use hm_chains::evm::{Intent, IntentBook, confirm, submit};
 use hm_chains::solana::{SolanaFiller, SolanaReader, associated_token, token_balance};
 use hm_chains::sui::{SuiFiller, SuiReader, token_id};
 use hm_chains::{Destination, FillRequest, Filler};
+use hm_e2e::deploy::{self, BOND, COMMITTEE, GRACE, Origin, anvil_key};
+use hm_e2e::{Res, latencies, unix_now};
 use hm_relayer::Relayer;
 use hm_solver::{Behaviour, Policy, Quote, Solver};
 use hm_types::{Order, Status};
@@ -35,9 +35,6 @@ use solana_pubkey::Pubkey;
 use sui_crypto::ed25519::Ed25519PrivateKey;
 use sui_rpc::proto::sui::rpc::v2::GetBalanceRequest;
 use sui_sdk_types::StructTag;
-
-type Error = Box<dyn std::error::Error + Send + Sync>;
-type Res<T> = Result<T, Error>;
 
 /// 1.00 input token; the solver keeps 1%.
 const INPUT: u64 = 1_000_000;
@@ -265,12 +262,6 @@ impl Report {
     }
 }
 
-fn unix_now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
-}
-
 #[tokio::main]
 async fn main() -> Res<()> {
     tracing_subscriber::fmt()
@@ -301,7 +292,14 @@ async fn run(args: Args) -> Res<(Report, hm_types::Origin, IntentBook)> {
     let committee: Vec<_> = (0..COMMITTEE).map(|_| PrivateKeySigner::random()).collect();
     let members: Vec<Address> = committee.iter().map(PrivateKeySigner::address).collect();
     let domains: Vec<u64> = tokens.iter().map(|t| t.0).collect();
-    let origin = deploy::origin(&args.evm_rpc, &args.evm_out, &members, &domains).await?;
+    let origin = deploy::origin(
+        &args.evm_rpc,
+        anvil_key(0)?,
+        &args.evm_out,
+        &members,
+        &domains,
+    )
+    .await?;
     tracing::info!(escrow = %origin.escrow.origin.escrow, "deployed");
 
     // Anvil accounts: 1 user, 2 and 3 relayers, 4 to 8 solvers.
@@ -594,39 +592,6 @@ async fn attack_destinations(
         }
     }
     Ok((rejected, attempts))
-}
-
-/// Median and 95th percentile of open-to-settled time, from block timestamps.
-async fn latencies(escrow: &Escrow, book: &IntentBook) -> Res<BTreeMap<u64, (u64, u64)>> {
-    use alloy::providers::Provider;
-    let provider = escrow.contract.provider();
-    let mut samples: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
-    for intent in book.intents.values() {
-        let (Status::Settled, Some(open), Some(last)) =
-            (intent.status, intent.open_tx, intent.last_tx)
-        else {
-            continue;
-        };
-        let mut times = [0; 2];
-        for (time, tx) in times.iter_mut().zip([open, last]) {
-            let receipt = provider.get_transaction_receipt(tx).await?;
-            let number = receipt.and_then(|r| r.block_number).ok_or("no receipt")?;
-            let block = provider.get_block_by_number(number.into()).await?;
-            *time = block.ok_or("no block")?.header.timestamp;
-        }
-        let domain = intent.order.destinationDomain;
-        samples
-            .entry(domain)
-            .or_default()
-            .push(times[1].saturating_sub(times[0]));
-    }
-    Ok(samples
-        .into_iter()
-        .map(|(domain, mut s)| {
-            s.sort_unstable();
-            (domain, (s[(s.len() - 1) / 2], s[(s.len() - 1) * 95 / 100]))
-        })
-        .collect())
 }
 
 /// Compares every intent, payout and origin balance with the plan.

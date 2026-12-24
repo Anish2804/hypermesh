@@ -8,12 +8,21 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[[bin]]
+name = "hm-e2e"
+path = "src/main.rs"
+
+[[bin]]
+name = "hm-testnet"
+path = "src/testnet.rs"
+
 [lints]
 workspace = true
 
 [dependencies]
 alloy = { workspace = true, features = ["contract", "json", "network", "provider-anvil-api", "provider-http", "signers", "signer-local", "sol-types"] }
 axum.workspace = true
+base64.workspace = true
 clap.workspace = true
 futures.workspace = true
 hm-attester.workspace = true

@@ -14,7 +14,7 @@ use alloy::sol_types::SolError;
 use hm_chains::evm::{Escrow, Intent};
 use hm_types::{Fill, IntentEscrow, Origin, SettlementVerifier, SolverRegistry};
 
-use crate::Res;
+use hm_e2e::Res;
 
 /// Results by attack name: (rejected with the expected error, attempted).
 pub type Results = BTreeMap<&'static str, (usize, usize)>;

@@ -15,7 +15,7 @@ use hm_attester::{AttestRequest, Attester, router};
 use hm_types::Origin;
 use tokio::task::JoinHandle;
 
-use crate::Res;
+use hm_e2e::Res;
 
 /// Counts what was injected, so the report can prove that faults happened.
 #[derive(Debug, Default)]
