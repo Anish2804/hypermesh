@@ -1,6 +1,6 @@
 [package]
 name = "hm-solver"
-description = "Reference solver (plus an explicit bad-solver demo mode) for destination-chain fills."
+description = "Reference solver, with misbehaving modes for testing the slashing paths."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,15 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy = { workspace = true, features = ["signers", "signer-local"] }
+clap.workspace = true
+futures.workspace = true
+hm-chains.workspace = true
+hm-types.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+solana-keypair.workspace = true
+solana-pubkey.workspace = true
+sui-crypto = { workspace = true, features = ["bech32"] }
+sui-sdk-types.workspace = true
