@@ -17,6 +17,38 @@ license = "MIT"
 repository = "https://github.com/Anish2804/hypermesh"
 publish = false
 
+[workspace.dependencies]
+hm-types = { path = "crates/hm-types" }
+hm-chains = { path = "crates/hm-chains" }
+hm-attester = { path = "crates/hm-attester" }
+hm-relayer = { path = "crates/hm-relayer" }
+hm-solver = { path = "crates/hm-solver" }
+alloy = { version = "=2.8.0", default-features = false, features = ["std"] }
+axum = "=0.8.9"
+clap = { version = "4", features = ["derive", "env"] }
+futures = "0.3"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "=1.54.2", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tonic = { version = "0.14", default-features = false }
+tracing = "=0.1.44"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+solana-instruction = "4"
+solana-keypair = "3.1.2"
+solana-pubkey = "4"
+solana-signer = "3.0.1"
+solana-transaction = { version = "4.1.5", features = ["serde", "wincode"] }
+sui-crypto = { version = "=0.5.0", features = ["ed25519"] }
+sui-rpc = "=0.5.0"
+sui-sdk-types = { version = "=0.5.0", features = ["serde", "hash"] }
+sui-transaction-builder = "=0.5.0"
+base64 = "0.22"
+bcs = "0.1.6"
+bincode = "1.3"
+
 [workspace.lints.rust]
 unsafe_code = "deny"          # crates that need unsafe (hot path) opt out locally with an ADR
 missing_docs = "warn"
