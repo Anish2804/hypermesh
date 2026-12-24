@@ -7,7 +7,7 @@
 - `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
 - Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
 
-Last updated: 2026-12-24 (Phase 3).
+Last updated: 2026-12-24 (Phase 5).
 
 <!-- scorecard:table:start -->
 | ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
@@ -24,12 +24,13 @@ Last updated: 2026-12-24 (Phase 3).
 | SOL-3 | Solana | Fuzz campaign (Trident or equivalent) | results published | 1,000 cases × ≤ 48 actions, model-based (ADR-0020), INV-1..6 checked every step, 0 failures | CI | 2026-12-13 | [solana-ci run 49119453316](https://github.com/Anish2804/hypermesh/actions/runs/49119453316) | measured |
 | SUI-1 | Sui | Move test coverage | report | 100% on all 5 modules (172 tests); 2 model-based fuzz suites × 1,000 seeds, 0 failures | CI | 2026-12-24 | [sui-ci run 51620339493](https://github.com/Anish2804/hypermesh/actions/runs/51620339493) | measured |
 | SUI-2 | Sui | Prover specs verified / total | honest list | 10 / 10 written specs verified (5 arithmetic and rule, 3 bond, 2 exit); unspecified functions are listed in docs/specs/sui-contracts.md | CI | 2026-12-24 | [sui-ci run 51620339493](https://github.com/Anish2804/hypermesh/actions/runs/51620339493) | measured |
-| XC-1 | Cross-chain | Intent→settlement latency p50/p95, EVM→Solana (testnet) | measured | – | – | – | – | not yet measured |
-| XC-2 | Cross-chain | Intent→settlement latency p50/p95, EVM→Sui (testnet) | measured | – | – | – | – | not yet measured |
+| XC-1 | Cross-chain | Intent→settlement latency p50/p95, EVM→Solana (testnet) | measured | p50 72 s, p95 120 s (10 of 10 intents settled, one at a time, 2 origin confirmations, so p95 is the slowest) | dev laptop | 2026-12-24 | [report](../deployments/testnet-latency-2026-12-24.json), ADR-0025 | measured |
+| XC-2 | Cross-chain | Intent→settlement latency p50/p95, EVM→Sui (testnet) | measured | p50 84 s, p95 132 s (10 of 10 intents settled, one at a time, 2 origin confirmations, so p95 is the slowest) | dev laptop | 2026-12-24 | [report](../deployments/testnet-latency-2026-12-24.json), ADR-0025 | measured |
 | XC-3 | Cross-chain | Success rate over ≥ 200 scripted intents with faults | measured | 400 / 400 intents ended as planned: 280 settled, 120 refunded by design (200 per destination, local chains) with 105 service kills, dropped attestation requests and 1 of 3 attesters lying | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
 | XC-4 | Cross-chain | Invalid-fill rejection over ≥ 100 adversarial cases | 100% | 550 / 550 rejected (540 on the origin by `eth_call`, each with the expected error; 10 second fills on the destinations; local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
 | XC-5 | Cross-chain | Refund correctness | 100% | 120 / 120 refunds correct, 96 of them with the solver bond paid to the user (local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
 | XC-6 | Cross-chain | Lost / double-settled intents in failure drills | 0 | 0 lost, 0 double-settled over 400 intents; every payout and origin balance checked (local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
+| DEFI-1 | DeFi | Arbitrage and liquidation on mainnet state, profit or revert | executes, reverts without profit | 5 / 5 tests on recorded state of block 26,564,000 (SIMULATED): 2 liquidations of a real position, 2 arbitrages after an induced price gap, 1 healthy position rejected | CI | 2026-12-24 | [evm-ci run 51644090129](https://github.com/Anish2804/hypermesh/actions/runs/51644090129) (fork job) | measured |
 | LL-1 | Engine | Normalizer throughput per core (compact msgs) | ≥ 500k msg/s | – | – | – | – | not yet measured |
 | LL-2 | Engine | Tick-to-normalized latency p50/p99/p99.9 | measured | – | – | – | – | not yet measured |
 | LL-3 | Engine | Tick-to-decision p99 (single-pool arb check) | < 1 ms | – | – | – | – | not yet measured |
@@ -108,6 +109,22 @@ gitleaks 0 findings locally, every scaffold builds/tests locally (see the Phase 
 - | XC-6 | Lost / double-settled intents in failure drills | – | not yet measured |
 + | XC-6 | Lost / double-settled intents in failure drills | 0 lost, 0 double-settled over 400 intents; every payout and origin balance checked | CI | measured |
 ```
-XC-1 and XC-2 ask for testnet latency and stay open until there is a testnet deployment. For reference only, open to
+XC-1 and XC-2 ask for testnet latency and were measured after Phase 5 (below). For reference only, open to
 settled on local chains in the same CI run, with faults injected: p50 / p95 of 11 / 14 s (Solana) and 32 / 59 s (Sui).
 Sui is slower here because the reference solver sends one Sui transaction at a time.
+
+### Phase 5 (2026-12-24)
+```diff
++ | DEFI-1 | Arbitrage and liquidation on mainnet state, profit or revert | 5 / 5 tests on recorded state of block 26,564,000 (SIMULATED) | CI | measured |
+```
+New row: the brief defines no metric for this phase. Profits are not listed, because they are simulated, before gas, and the
+price gap of the arbitrages is induced by the test (ADR-0015).
+
+Measured in the same step, on Sepolia, Solana devnet and Sui testnet (`dev laptop`, not published):
+```diff
+- | XC-1 | Intent→settlement latency p50/p95, EVM→Solana (testnet) | – | not yet measured |
++ | XC-1 | Intent→settlement latency p50/p95, EVM→Solana (testnet) | 72 s / 120 s, n = 10 | dev laptop | measured |
+- | XC-2 | Intent→settlement latency p50/p95, EVM→Sui (testnet) | – | not yet measured |
++ | XC-2 | Intent→settlement latency p50/p95, EVM→Sui (testnet) | 84 s / 132 s, n = 10 | dev laptop | measured |
+```
+Times are Sepolia block timestamps, so they are multiples of its 12 s block time.

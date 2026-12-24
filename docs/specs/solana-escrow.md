@@ -7,8 +7,8 @@ Programs (`contracts/solana`):
 | `solver_registry` | `3HX78ttUnDAA2xG7BtXCYeUbuwPXCkdNN1nRhC7we8TX` | Anchor 1.2.2 |
 | `intent_escrow_pinocchio` (`open` only, CU comparison) | `8EARpjdBe2pnDwedmwteBca5hBB1dtk73nvzN3hgLAW5` | Pinocchio 0.12.0 |
 
-The ids are public keys of keypairs generated for this project and kept outside the repo. **Nothing is
-deployed**: the programs run in LiteSVM in tests. A localnet/devnet deployment comes in Phase 4/12.
+The ids are public keys of keypairs generated for this project and kept outside the repo. These three
+programs are **not deployed**: they run in LiteSVM in tests. Only `intent_filler` (fills.md) is on devnet.
 
 The lifecycle, states, transitions and slashing rules are the same as the EVM escrow
 (docs/specs/intent-lifecycle.md, slashing.md). This page covers only what is Solana-specific.

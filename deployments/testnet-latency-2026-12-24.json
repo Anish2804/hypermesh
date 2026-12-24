@@ -1,0 +1,157 @@
+{
+  "environment": "public testnets; services on one dev laptop, public RPCs",
+  "intents": [
+    {
+      "domain": 1002,
+      "fill": "0x2ff43975582870e923434965aa885d5a069d6b62a83a1d9d1e14f5e7cc2476da",
+      "intent": "0x07b0ab23f52d30186b07726266df8d69c0689cca0ea012c7ca6bf80cbbd62972",
+      "openTx": "0x475e6448a0b634cfaa415354df8114d21caccbad43e6458d9a728e139ee88875",
+      "settleTx": "0xf5f2b1d984adfa8f879e71ca282a4da5e0458b6cfdf9a3a50f06a0e08fc183ae"
+    },
+    {
+      "domain": 2002,
+      "fill": "0x4340f48a9a43c577dc06d00edbf98b3900cd38fcd6dc12479ecd8576390bcdaf",
+      "intent": "0x12f658c9be72f3d0a4b33752e45f8cb128928aed3c0280df20425709c73d7d38",
+      "openTx": "0x07d59fe96e2330ba669b1c620a2550d6064fd02da6cf79166d4c96d8adadba69",
+      "settleTx": "0x0e25d9f8d0df39db4d17968066a9b49446c4934101c64d0f51c0b1665c9a7568"
+    },
+    {
+      "domain": 2002,
+      "fill": "0xe70fa1527dee38f1308a83284cc6c58f7eed6d3d687672e6a2dcd5cbe9ca313c",
+      "intent": "0x198b358437eb0d75ee57edbd3d1b07f8a9576ba9ebfc90ca1d263ee73f808273",
+      "openTx": "0x7402d8810b52ed0c18e74ed4c24ccec65c919f142ea3d986388bf0870806e36f",
+      "settleTx": "0xb604da97e911ef262136b3a4d8a951a834dc98e14ec254673f2258b1653c0c86"
+    },
+    {
+      "domain": 1002,
+      "fill": "0x42edaadacb49319dcf8ad4b62b620ffbc8393108737fd2a19deb3ef616cefb33",
+      "intent": "0x1e562afade8ad1d49b8606ab6b8c51cb9fc46eb6fc03dfc3f1383738c89c3444",
+      "openTx": "0x7bfc015b8b14eac334e2caf737bafdc47cf0c133ababe875a6362d4d1b92980a",
+      "settleTx": "0x27bcecf8089828cc5f4d7dbec31917f7f1b7bf81b4dfa8494c22b76065f6d9df"
+    },
+    {
+      "domain": 1002,
+      "fill": "0xb815b9a26574dd64011c34963469899d778ceb88bba00bf3154aca37d4ab605b",
+      "intent": "0x1fffcf0e947bb7cf921469e0e523989bd02ab488374739eea4035c90d62ca276",
+      "openTx": "0x0d6208ad3a54913aadfd254a19c7fab3a63353b23285134d042e2ba1072b62c6",
+      "settleTx": "0xb42bcaac5144debf6d2a3db5024ad83b35a656940bfa0bf139032d365165f061"
+    },
+    {
+      "domain": 2002,
+      "fill": "0x225572238dc93ad196d1323197ea0f4c3ae470fcb444926a3bd1f9d32be3c514",
+      "intent": "0x21f3013c877364c9778b7504b0662da55f7f318642437819c472b1eefc006ba6",
+      "openTx": "0xe75867a0d77bb2a47f0024df3b2feffa875d8e7aeef01ec08023eb17a4db1fd8",
+      "settleTx": "0x3aca5dcf898e9df4d767a4c18ad2014f2c8f6d2cce7881fe65e95dd9a8d59315"
+    },
+    {
+      "domain": 2002,
+      "fill": "0x160be7a058ad77596435971ef4907f6e3eeea5df73bd5707e8f3f70708928e1e",
+      "intent": "0x22f4f58af41b66c0db54715ab494e6f03c3c3f99cee169ada7d325ab30e65721",
+      "openTx": "0xa7f41564e1548bfd13f12ebfa05ac499ce73141391fe03b8001fbe4e2cd61e5b",
+      "settleTx": "0xfce089a33d0558cc62996dc1f142c0af22b37d7a7332e1c2c439bcc55a47c549"
+    },
+    {
+      "domain": 2002,
+      "fill": "0x40995166f44bd586331f39e3ebbdf802958e13c01e21b3784496e36eb64c235d",
+      "intent": "0x2993c2ff0b2ce6da42a8102a1da19dda32bba9c6063bebcb4f4c1b15c703be31",
+      "openTx": "0xf921ff7209efd8529217945c619b5851245e15c2fa5da6c43e91793f95d1c49d",
+      "settleTx": "0xb540e9f2e2a9c65f500b28218051b854b897df5942dad72b3f9e5ba8bd5012f9"
+    },
+    {
+      "domain": 1002,
+      "fill": "0x233021bc6643e6d9518123094289e8fe70335730c6d99e3e38d36c393142d847",
+      "intent": "0x56c2c1eb35f334e63c2e6e5456efa994c23d5175c6cd52adafc907901dd06d2a",
+      "openTx": "0xc2f4a176fdda25d1e8077dfd9ba34714ce7575fb0df4aaf441032dc38df0eb23",
+      "settleTx": "0x8738795cd451526dcf015d8485df17ce562b639e1eb40e05e1e24978cbfb1238"
+    },
+    {
+      "domain": 1002,
+      "fill": "0xea3d244494d12eb9b1e10fb805e27ed64363a7e4d3c18c9ca1b4ac555bd63c95",
+      "intent": "0x6005e565a8e5e409a6889e2a7d6e0094a88decb156b671848f41b81ac46d91bf",
+      "openTx": "0x06404fade07e74f5485fbe2ae6a656152b1d78c398ffe634b366e9b616c3aca8",
+      "settleTx": "0xc128b02ecf9e6c4e74c9d5ca02a73e3a8028bf5cf3642d939956bef8a03ced11"
+    },
+    {
+      "domain": 1002,
+      "fill": "0x524dd4de9a766d04fd230847173ccc40bf0ecb969978437c0b8ed70b0c045bc9",
+      "intent": "0x6577c948922bf095a1a879da923c4088ac1deaeb84ebabf9c837ca0649daa2a7",
+      "openTx": "0x1564f044b5d00413fd4edb84cada0f4dded067ed00f67081fd8dbc99ffb8b049",
+      "settleTx": "0x0170ac5ff5c6bc4887a1739b46304510794008ae39eaf02bad56185ba1110e11"
+    },
+    {
+      "domain": 1002,
+      "fill": "0xf9619dc7b06be0d5d6f74ecd5abb7956441949b40c8af150d4e4b9b80c36694b",
+      "intent": "0x6f43cad2a05d3c056f1ae93ed16a969e3a09c5cdd4d78d04e9a532c0d0b4afb8",
+      "openTx": "0x5b91bba61aaddddbc00c1ffe28bfa4efe744496f85818d638a563fa1b6a7a895",
+      "settleTx": "0x1a4b67ea692da7cf2d41724cad83d21426f1bffb454541e11f252352eb86d92c"
+    },
+    {
+      "domain": 2002,
+      "fill": "0x8951f007f61ee71aceb68a69c3645e614dc05ec1a2525b955914e7fd3d5c480c",
+      "intent": "0x85da56b39c2abde04789d6c1314edaedc2edf277afbb5da8a4237c9d5e037c5c",
+      "openTx": "0x736779864ffa7c2ec74d5c1025bde76136b1405c56f787161ced212ef94a8053",
+      "settleTx": "0x6338df9fdfd76b17f925ce863ea4e78092f7e574cde9fc5978eec893123938cb"
+    },
+    {
+      "domain": 2002,
+      "fill": "0x89925793c4ae1e0bd9a8e6ce6c38d2f4739376598f0f822882d1486e26167cdd",
+      "intent": "0x8a5c8efe8a0fc62b3f29fb8256b64007508860269f61ef01b5b7b6d6ae7e644a",
+      "openTx": "0xf0a5919de23880d0724156e46d8a063ab6b2a93d72cc2c1e522eb12d6e293bda",
+      "settleTx": "0xb483139a0224b84a38bf2687e183efb6566880c9d107d6b909dc84bafe731e6a"
+    },
+    {
+      "domain": 1002,
+      "fill": "0x1b61ed67821114eba927ffc74e1d255398dc01cac76d96f7934609cbfb0ac58b",
+      "intent": "0x9f8fe4b7f3a9e0a6d8b60735ccf83aced311944cafbde0f5b836f24a790276ae",
+      "openTx": "0x675dbb24ad94259138970ff8aa2311206a7f0bf06c2731bea15250352f291dc6",
+      "settleTx": "0x158755567a0aab95a7ca7ece77b54420e5bed8a4458231cbe516648be76606b9"
+    },
+    {
+      "domain": 2002,
+      "fill": "0x0fe1f81d6c27b1c11fd7510bb07209be5d9c4d34cf8e44891914d0dd13dff19e",
+      "intent": "0xad590876f7a6714ad15b278d1ae9d4b86e095ab97d2a5bef060a71b2324a0982",
+      "openTx": "0x6f004ba90101ce602f0b05ce9f1757d40ca0dfd9382ee62d9852a7dc8a1b152c",
+      "settleTx": "0x47fbaa86b1dfc18c13b4e0b28c77d56f2930c00518de2c96642eb7ee5270c0db"
+    },
+    {
+      "domain": 2002,
+      "fill": "0xe5308f1cf9a1c97d83994a1a727f2bdc595fd259c6ae70494434e98061263b87",
+      "intent": "0xbde9acca7f090f92c2df47601495f3112d9c4ea84b716bc4e3749befad13d597",
+      "openTx": "0xb75cd858996274101fc0417461e5c28326aa434931f8d477d4370201fc297802",
+      "settleTx": "0xac165f2b48a14468c0553d089010f4bc6c843a20549ce6508dbd80dd10f2b720"
+    },
+    {
+      "domain": 1002,
+      "fill": "0xc5dbb150f64237216775e1aba44da4d2295f83f2affa93244b5af4a7171d1929",
+      "intent": "0xcd1f01281312a82c50d996e1c51d89087ca6e59fcb3fbcfd99197a2aed45f9b3",
+      "openTx": "0xeebd7391e4fdd4cd69b89b6ad19da252cdef168f050fa9911bf819089117c007",
+      "settleTx": "0xb8c8eb8dd95909924dc97a130adc7b0f97e09c3507fef35333ea139f534825b4"
+    },
+    {
+      "domain": 1002,
+      "fill": "0x1f6c343774703fa756b926f6fb4f4edaefe84208dcfb92b84c4dd16313de207d",
+      "intent": "0xd2f53bce8f7aaaff991940f793d17b588491793ce522ea2467b0c3c4b906eb2a",
+      "openTx": "0xbb51d300b7db69bd22976b63a9eea1d146abfa45932c260942c4c7e72a16ce3f",
+      "settleTx": "0xeed61302bef883340faf25719367b1295c1e149e7c3428fada4258964c5d75bc"
+    },
+    {
+      "domain": 2002,
+      "fill": "0x05a01c5f180bce0f946a2c77cc1420644451d6fa7cb8b6b52382301b9944176e",
+      "intent": "0xfb9a52b98a01864b96058544282be9498d9c8ef34ae20cc1e4a510d674dcba57",
+      "openTx": "0x3aa5825b8a08626668113407d4b90f404f42812ff4293c2c8ff0b97cc876bdfc",
+      "settleTx": "0x0c696de8ce77fefcf0e523a459761acc4878568a999a40cd83e77435892d5cbc"
+    }
+  ],
+  "openToSettledSecondsP50P95": {
+    "1002": [
+      72,
+      120
+    ],
+    "2002": [
+      84,
+      132
+    ]
+  },
+  "settled": 20,
+  "date": "2026-12-24"
+}
