@@ -1,0 +1,18 @@
+{
+  "chainId": 11155111,
+  "deployBlock": 12405077,
+  "escrow": "0x9410b56da932791307fe13ebca13d8002545d71b",
+  "registry": "0x4b35f9e323dbf9b9676a268671f9c0a968cb4179",
+  "verifier": "0x2ee301d1add27e1bdbedf45e30d266791c866042",
+  "inputToken": "0x94c20f1f00bf24c41f6a0a1b187a537b9d619724",
+  "stakeToken": "0x27a55d67cbf69fe485e785de6b12667d2ff49577",
+  "attesters": [
+    "0x4719d301107e90438ea9ddb1c7bc2c1292d33577",
+    "0x2145332c6e1e58c6700a2e7e511a8edb1f116f85",
+    "0x086176b60c7ce775d4327c1c35c8c6aff2638755"
+  ],
+  "solanaProgram": "HidvRzwEa8Avn5TSff8KX26s8yyvKVA4gg4zNbN2NmMU",
+  "solanaMint": "E3xScEV4Lma63aKw3GEPCeMc65QQxR683ygYWdhCdW3D",
+  "suiPackage": "0xac5e39ef7d2518963c5c58d847860ffd2beec56d085c221d5004bf8dd270a35e",
+  "suiFiller": "0xd72ddf3bff9d1b47349bc19bc83d22c612e0c4f4350c3e5b235780689765dea8"
+}
