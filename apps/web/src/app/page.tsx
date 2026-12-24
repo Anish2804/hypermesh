@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const planned = [
-  ["Intent explorer", "Cross-chain intents from signature to settlement across EVM, Solana and Sui."],
   ["Solver arena", "Bonded solvers, fill rates, slashing, and a bad-solver demo that gets rejected."],
   ["Opportunity terminal", "Arbitrage, backrun and liquidation detection simulated with revm on a mainnet fork."],
   ["Pipeline console", "Kafka lag, indexer head lag, reorgs and TimescaleDB ingest, each with its source."],
@@ -17,6 +16,12 @@ export default function Home() {
         <span className="font-display text-lg font-semibold tracking-tight">HyperMesh</span>
         <nav className="flex items-center gap-2" aria-label="Primary">
           <Link
+            href="/intents"
+            className="inline-flex min-h-11 items-center rounded-md px-3 text-muted hover:text-text"
+          >
+            Intents
+          </Link>
+          <Link
             href="/design-system"
             className="inline-flex min-h-11 items-center rounded-md px-3 text-muted hover:text-text"
           >
@@ -29,7 +34,7 @@ export default function Home() {
       <main className="flex-1 py-16">
         <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted">
           <span className="size-1.5 rounded-full bg-pending" aria-hidden="true" />
-          Phase 0: foundation. Nothing is live yet.
+          Runs on local chains. Nothing is deployed to a public network yet.
         </p>
         <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
           Cross-chain intents, settled only against verified fills.

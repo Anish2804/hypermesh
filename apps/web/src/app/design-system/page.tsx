@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Badge } from "@/components/badge";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata: Metadata = { title: "Design system" };
@@ -18,36 +19,20 @@ const groups: { title: string; tokens: string[] }[] = [
 ];
 
 const status = [
-  ["Filled", "--hm-status-filled"],
-  ["Pending", "--hm-status-pending"],
-  ["Failed", "--hm-status-failed"],
-  ["Slashed", "--hm-status-slashed"],
+  ["Filled", "status-filled"],
+  ["Pending", "status-pending"],
+  ["Failed", "status-failed"],
+  ["Slashed", "status-slashed"],
 ] as const;
 
 const provenance = [
-  ["LIVE TESTNET", "--hm-badge-live"],
-  ["SIMULATED", "--hm-badge-simulated"],
-  ["REPLAY", "--hm-badge-replay"],
-  ["BACKTEST", "--hm-badge-backtest"],
+  ["LIVE TESTNET", "badge-live"],
+  ["SIMULATED", "badge-simulated"],
+  ["REPLAY", "badge-replay"],
+  ["BACKTEST", "badge-backtest"],
 ] as const;
 
 const typeScale = ["3xl", "2xl", "xl", "lg", "md", "sm", "xs"] as const;
-
-function Badge({ label, token }: { label: string; token: string }) {
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-medium"
-      style={{
-        color: `var(${token})`,
-        borderColor: `color-mix(in srgb, var(${token}) 40%, transparent)`,
-        background: `color-mix(in srgb, var(${token}) 10%, transparent)`,
-      }}
-    >
-      <span className="size-1.5 rounded-full" style={{ background: `var(${token})` }} aria-hidden="true" />
-      {label}
-    </span>
-  );
-}
 
 export default function DesignSystemPage() {
   return (
