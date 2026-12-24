@@ -12,9 +12,10 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 [![web](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml)
 [![security](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml)
 
-> **Status: Phase 2 (Solana programs).** The EVM intent core (Solidity, Foundry) and the Solana escrow and
-> solver registry (Anchor, plus a Pinocchio `open`, tested in LiteSVM) are implemented and tested; see the
-> numbers below. **Nothing is deployed.** The Sui modules, engine, pipeline and console are *planned*, not built yet. See [docs/PLAN.md](docs/PLAN.md).
+> **Status: Phase 3 (Sui Move).** The intent escrow and solver registry are implemented and tested on all three
+> chains: EVM (Solidity, Foundry), Solana (Anchor, plus a Pinocchio `open`, tested in LiteSVM) and Sui (Move, plus a
+> limit order book and formal specs). **Nothing is deployed.** The cross-chain relayer and attesters, engine, pipeline
+> and console are *planned*, not built yet. See [docs/PLAN.md](docs/PLAN.md).
 
 ## What it will do
 1. A user signs a cross-chain swap **intent** (EIP-712) on an EVM chain; funds are escrowed.
@@ -40,6 +41,8 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 | Instruction coverage with negative tests | 25/25 instructions (16 escrow + 9 registry) exercised, each with ≥ 1 negative test asserting the exact error code; 60 LiteSVM tests | CI, 2026-12-13 | [solana-ci run 49119162011](https://github.com/Anish2804/hypermesh/actions/runs/49119162011); checklist docs/security/solana-account-validation.md |
 | CU per instruction, Anchor vs Pinocchio | open: Pinocchio 11,761 vs Anchor 23,867 CU (50.7% saved); 9-instruction table in BENCHMARKS.md | CI, 2026-12-13 | [solana-ci run 49119162011](https://github.com/Anish2804/hypermesh/actions/runs/49119162011) |
 | Fuzz campaign (Trident or equivalent) | 1,000 cases × ≤ 48 actions, model-based (ADR-0020), INV-1..6 checked every step, 0 failures | CI, 2026-12-13 | [solana-ci run 49119453316](https://github.com/Anish2804/hypermesh/actions/runs/49119453316) |
+| Move test coverage | 100% on all 5 modules (172 tests); 2 model-based fuzz suites × 1,000 seeds, 0 failures | CI, 2026-12-24 | [sui-ci run 51620339493](https://github.com/Anish2804/hypermesh/actions/runs/51620339493) |
+| Prover specs verified / total | 10 / 10 written specs verified (5 arithmetic and rule, 3 bond, 2 exit); unspecified functions are listed in docs/specs/sui-contracts.md | CI, 2026-12-24 | [sui-ci run 51620339493](https://github.com/Anish2804/hypermesh/actions/runs/51620339493) |
 | `make up` cold start, fresh clone (lite) | 41 s (images pulled, clean runner) | CI, 2026-12-13 | [e2e run 49086595462](https://github.com/Anish2804/hypermesh/actions/runs/49086595462) |
 | gitleaks findings | 0 (full history) | CI, 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) |
 | Trivy critical findings | 0 (fs scan: vuln, secret, misconfig) | CI, 2026-12-13 | [security run](https://github.com/Anish2804/hypermesh/pull/1/checks) |

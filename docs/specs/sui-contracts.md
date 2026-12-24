@@ -48,3 +48,24 @@ Vectors: `scripts/attestation-vectors.py`.
 - `max_matches` (≤ 100) bounds the work per call. If it stops an order that still crosses, the remainder is returned
   to the taker, because resting it would leave a crossed book. A remainder below `min_lots` is returned too.
 - Maker proceeds wait in the book until `withdraw_proceeds`. Pausing blocks new orders only.
+
+## Formal verification
+Sui Prover 3.1.1, CI job "formal specs", sources in `contracts/sui/specs`.
+
+| Verified function | Property | Aborts specified |
+|---|---|---|
+| `orderbook::quote_amount`, `base_amount` | Exact product; aborts exactly when it doesn't fit in u64 | yes |
+| `orderbook::fee_amount` | Exact ceiling, at most the amount, never aborts (fee ≤ 100%) | yes |
+| `attestation::is_strict_majority` | True exactly when n ≥ threshold > n/2 | yes |
+| `intent_escrow::valid_fill_deadline` | Exactly the documented window, never aborts | yes |
+| `solver_registry::lock_bond` | Moves exactly one bond from free to locked | yes |
+| `solver_registry::release`, `slash` | Exact bond accounting; other stake untouched | no |
+| `intent_escrow::refund`, `cancel` | Required prior status, deadline or sender; nothing stays escrowed | no |
+
+**Not formally verified** (unit, negative and fuzz tests only): `open`, `claim`, `settle`, `report_invalid_fill`,
+`refund_claimed`, setup, admin and committee rotation, signature recovery and `verify`, `register`, `add_stake`,
+withdrawals, order book matching and `tick_bitmap`. "Aborts specified: no" means the result is proved for calls that
+succeed, not which calls succeed.
+
+The proofs trust the prover's models of the Sui framework. The prover fetches those from moving upstream branches,
+so only the prover binary is pinned, and a later run may use different models.

@@ -11,7 +11,7 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
 - Phase 0 (Foundation): complete, tag `phase-0-complete`.
 - Phase 1 (EVM intent core): complete, tag `phase-1-complete`.
 - Phase 2 (Solana programs): complete, tag `phase-2-complete`.
-- **Phase 3 (Sui Move): implemented** on `phase-3/sui-move` (PR #14), awaiting CI, merge and reviewer "go".
+- Phase 3 (Sui Move): complete, tag `phase-3-complete`.
   `intent_escrow`, `solver_registry`, `attestation`, `orderbook`, `tick_bitmap` in `contracts/sui`; prover specs in
   `contracts/sui/specs`; spec docs/specs/sui-contracts.md; checklist docs/security/sui-checklist.md.
 - Nothing is deployed anywhere (EVM in Foundry tests, Solana in LiteSVM tests, Sui in Move tests).
