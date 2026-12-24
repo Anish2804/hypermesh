@@ -40,10 +40,38 @@ contract DefiForkTest is Test {
 
     address internal owner = makeAddr("owner");
 
+    /// Runs on recorded state, or on a live fork when ETH_RPC_URL is set. The exact profits below
+    /// hold for both. `scripts/record-fork.py` makes the recording: every account and slot the
+    /// tests read at that block.
     function setUp() public {
-        vm.createSelectFork(vm.envOr("ETH_RPC_URL", string("https://eth.drpc.org")), FORK_BLOCK);
+        string memory rpc = vm.envOr("ETH_RPC_URL", string(""));
+        if (bytes(rpc).length > 0) {
+            vm.createSelectFork(rpc, FORK_BLOCK);
+        } else {
+            _loadRecording("test/fixtures/mainnet-26564000.json");
+            vm.roll(FORK_BLOCK);
+            vm.warp(1_796_474_003);
+        }
         // The contracts refuse to be deployed under mainnet's chain id.
         vm.chainId(31_337);
+    }
+
+    function _loadRecording(string memory path) internal {
+        string memory json = vm.readFile(path);
+        string[] memory accounts = vm.parseJsonKeys(json, "$");
+        for (uint256 i = 0; i < accounts.length; ++i) {
+            address account = vm.parseAddress(accounts[i]);
+            string memory at = string.concat("$.", accounts[i]);
+            vm.etch(account, vm.parseJsonBytes(json, string.concat(at, ".code")));
+            vm.deal(account, vm.parseJsonUint(json, string.concat(at, ".balance")));
+            vm.setNonceUnsafe(account, uint64(vm.parseJsonUint(json, string.concat(at, ".nonce"))));
+            string memory storageAt = string.concat(at, ".storage");
+            string[] memory slots = vm.parseJsonKeys(json, storageAt);
+            for (uint256 j = 0; j < slots.length; ++j) {
+                bytes32 value = vm.parseJsonBytes32(json, string.concat(storageAt, ".", slots[j]));
+                vm.store(account, vm.parseBytes32(slots[j]), value);
+            }
+        }
     }
 
     function _hop(FlashExecutor.Venue venue, address pool, address out)
@@ -77,7 +105,7 @@ contract DefiForkTest is Test {
         vm.stopPrank();
     }
 
-    function _arbitrage(FlashExecutor.Hop memory sellSide) internal {
+    function _arbitrage(FlashExecutor.Hop memory sellSide, uint256 expected) internal {
         address pair = V2.getPair(WETH, USDC);
         FlashArbRouter router = new FlashArbRouter(owner, MANAGER, IWETH(WETH));
         FlashExecutor.Hop[] memory hops = new FlashExecutor.Hop[](2);
@@ -97,20 +125,21 @@ contract DefiForkTest is Test {
         uint256 profit = router.arbitrage(USDC, 100_000e6, hops, 1e6, block.timestamp);
         assertEq(IERC20(USDC).balanceOf(owner), profit);
         assertEq(IERC20(USDC).balanceOf(address(router)), 0);
+        assertEq(profit, expected);
         console.log("SIMULATED, induced: USDC profit (6 decimals)", profit);
     }
 
     function test_fork_arbitrageV2ToV3() public {
         address pool = V3.getPool(WETH, USDC, 500);
-        _arbitrage(_hop(FlashExecutor.Venue.UniswapV3, pool, USDC));
+        _arbitrage(_hop(FlashExecutor.Venue.UniswapV3, pool, USDC), 5_489_377_654);
     }
 
     function test_fork_arbitrageV2ToV4() public {
-        _arbitrage(_hop(FlashExecutor.Venue.UniswapV4, address(0), USDC));
+        _arbitrage(_hop(FlashExecutor.Venue.UniswapV4, address(0), USDC), 1_375_911_503);
     }
 
     /// A real position that was liquidated on mainnet in the next block, 26,564,001.
-    function _liquidate(FlashExecutor.Hop memory sale) internal {
+    function _liquidate(FlashExecutor.Hop memory sale, uint256 expected) internal {
         address borrower = 0x4DB7819dd865cB05793b2Aaa1D9c10EF7A7e2565;
         (, uint256 debtBefore,,,, uint256 health) = AAVE.getUserAccountData(borrower);
         assertLt(health, 1e18, "not liquidatable");
@@ -126,16 +155,17 @@ contract DefiForkTest is Test {
         assertEq(IERC20(USDT).balanceOf(owner), profit);
         assertEq(IERC20(USDT).balanceOf(address(vault)), 0);
         assertEq(IERC20(WETH).balanceOf(address(vault)), 0);
+        assertEq(profit, expected);
         console.log("SIMULATED, real position: USDT profit (6 decimals)", profit);
     }
 
     function test_fork_liquidationSoldOnV3() public {
         address pool = V3.getPool(WETH, USDT, 500);
-        _liquidate(_hop(FlashExecutor.Venue.UniswapV3, pool, USDT));
+        _liquidate(_hop(FlashExecutor.Venue.UniswapV3, pool, USDT), 371_788_475);
     }
 
     function test_fork_liquidationSoldOnV4() public {
-        _liquidate(_hop(FlashExecutor.Venue.UniswapV4, address(0), USDT));
+        _liquidate(_hop(FlashExecutor.Venue.UniswapV4, address(0), USDT), 299_404_811);
     }
 
     /// Aave itself rejects healthy positions, so a wrong target costs only gas.

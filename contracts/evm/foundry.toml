@@ -63,8 +63,8 @@ match_path = "test/gas/*"
 no_match_path = "test/none/*"
 isolate = true
 
-# `FOUNDRY_PROFILE=fork forge test`: mainnet state at a pinned block, read-only. Needs an archive RPC
-# (ETH_RPC_URL, by default a free public one). Responses are cached in ~/.foundry/cache/rpc.
+# `FOUNDRY_PROFILE=fork forge test`: mainnet state at a pinned block. Uses the recording in
+# test/fixtures, or a live fork when ETH_RPC_URL points to an archive RPC.
 [profile.fork]
 match_path = "test/fork/*"
 no_match_path = "test/none/*"

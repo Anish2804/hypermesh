@@ -317,5 +317,6 @@ standard GitHub-hosted runners are free. Testnet tokens come from faucets, RPC f
 5. **VolatilityFeeHook** has no owner, no funds and no hook fee; threat notes in docs/security/volatility-fee-hook.md.
 6. **v4-core is pinned to v4.0.0** and only its interfaces, types and libraries are compiled. Tests install the deployed
    mainnet PoolManager bytecode, as with Permit2, because its source needs solc 0.8.26. v4-periphery is not needed.
-7. **Fork tests use block 26,564,000** over a free archive RPC. The liquidation is of a real position that was liquidated
+7. **Fork tests use block 26,564,000**, recorded by `scripts/record-fork.py` as the accounts and slots the tests read,
+   because free RPCs throttle CI. With `ETH_RPC_URL` they run on a live fork and must give the same profits. The liquidation is of a real position that was liquidated
    on mainnet one block later. The arbitrage is induced by a labelled test account (ADR-0015).
