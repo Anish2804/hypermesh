@@ -26,10 +26,10 @@ Last updated: 2026-12-24 (Phase 3).
 | SUI-2 | Sui | Prover specs verified / total | honest list | 10 / 10 written specs verified (5 arithmetic and rule, 3 bond, 2 exit); unspecified functions are listed in docs/specs/sui-contracts.md | CI | 2026-12-24 | [sui-ci run 51620339493](https://github.com/Anish2804/hypermesh/actions/runs/51620339493) | measured |
 | XC-1 | Cross-chain | Intent→settlement latency p50/p95, EVM→Solana (testnet) | measured | – | – | – | – | not yet measured |
 | XC-2 | Cross-chain | Intent→settlement latency p50/p95, EVM→Sui (testnet) | measured | – | – | – | – | not yet measured |
-| XC-3 | Cross-chain | Success rate over ≥ 200 scripted intents with faults | measured | – | – | – | – | not yet measured |
-| XC-4 | Cross-chain | Invalid-fill rejection over ≥ 100 adversarial cases | 100% | – | – | – | – | not yet measured |
-| XC-5 | Cross-chain | Refund correctness | 100% | – | – | – | – | not yet measured |
-| XC-6 | Cross-chain | Lost / double-settled intents in failure drills | 0 | – | – | – | – | not yet measured |
+| XC-3 | Cross-chain | Success rate over ≥ 200 scripted intents with faults | measured | 400 / 400 intents ended as planned: 280 settled, 120 refunded by design (200 per destination, local chains) with 105 service kills, dropped attestation requests and 1 of 3 attesters lying | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
+| XC-4 | Cross-chain | Invalid-fill rejection over ≥ 100 adversarial cases | 100% | 550 / 550 rejected (540 on the origin by `eth_call`, each with the expected error; 10 second fills on the destinations; local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
+| XC-5 | Cross-chain | Refund correctness | 100% | 120 / 120 refunds correct, 96 of them with the solver bond paid to the user (local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
+| XC-6 | Cross-chain | Lost / double-settled intents in failure drills | 0 | 0 lost, 0 double-settled over 400 intents; every payout and origin balance checked (local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
 | LL-1 | Engine | Normalizer throughput per core (compact msgs) | ≥ 500k msg/s | – | – | – | – | not yet measured |
 | LL-2 | Engine | Tick-to-normalized latency p50/p99/p99.9 | measured | – | – | – | – | not yet measured |
 | LL-3 | Engine | Tick-to-decision p99 (single-pool arb check) | < 1 ms | – | – | – | – | not yet measured |
@@ -96,3 +96,18 @@ gitleaks 0 findings locally, every scaffold builds/tests locally (see the Phase 
 - | SUI-2 | Prover specs verified / total | – | not yet measured |
 + | SUI-2 | Prover specs verified / total | 10 / 10 written specs; coverage of functions is partial | CI | measured |
 ```
+
+### Phase 4 (2026-12-24)
+```diff
+- | XC-3 | Success rate over ≥ 200 scripted intents with faults | – | not yet measured |
++ | XC-3 | Success rate over ≥ 200 scripted intents with faults | 400 / 400 intents ended as planned | CI | measured |
+- | XC-4 | Invalid-fill rejection over ≥ 100 adversarial cases | – | not yet measured |
++ | XC-4 | Invalid-fill rejection over ≥ 100 adversarial cases | 550 / 550 rejected | CI | measured |
+- | XC-5 | Refund correctness | – | not yet measured |
++ | XC-5 | Refund correctness | 120 / 120 refunds correct, 96 of them with the solver bond paid to the user | CI | measured |
+- | XC-6 | Lost / double-settled intents in failure drills | – | not yet measured |
++ | XC-6 | Lost / double-settled intents in failure drills | 0 lost, 0 double-settled over 400 intents; every payout and origin balance checked | CI | measured |
+```
+XC-1 and XC-2 ask for testnet latency and stay open until there is a testnet deployment. For reference only, open to
+settled on local chains in the same CI run, with faults injected: p50 / p95 of 11 / 14 s (Solana) and 32 / 59 s (Sui).
+Sui is slower here because the reference solver sends one Sui transaction at a time.
