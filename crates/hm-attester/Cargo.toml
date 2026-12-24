@@ -1,6 +1,6 @@
 [package]
 name = "hm-attester"
-description = "Attester node: independently verifies destination fills at finality before signing."
+description = "Attester: reads final destination fills independently and signs what it saw."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,13 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy = { workspace = true, features = ["signers", "signer-local"] }
+axum.workspace = true
+clap.workspace = true
+hm-chains.workspace = true
+hm-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

@@ -1,6 +1,6 @@
 [package]
 name = "hm-relayer"
-description = "Cross-chain relayer: watches intents and fills, collects attestations, submits settlement."
+description = "Relayer: collects attestations, settles or reports fills, and refunds expired intents."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,16 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy = { workspace = true, features = ["signers", "signer-local"] }
+axum.workspace = true
+clap.workspace = true
+futures.workspace = true
+hm-attester.workspace = true
+hm-chains.workspace = true
+hm-types.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
