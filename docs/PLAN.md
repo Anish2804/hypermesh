@@ -32,7 +32,7 @@ Anchor `intent_escrow` + `solver_registry`; Pinocchio variant of the hottest ins
   checklist per instruction (docs/security); Trident (or documented equivalent) fuzz campaign running;
   CU table Anchor vs Pinocchio with methodology.
 
-## Phase 3: Sui Move `[~]`
+## Phase 3: Sui Move `[x]` (tag phase-3-complete)
 `intent_escrow`, `solver_registry`, `orderbook` (price-time priority, partial fills, cancel, fees).
 - **Gate:** `sui move test` with coverage report; negative tests for every abort code; prover specs
   run with an honest verified/unverified list.

@@ -7,7 +7,7 @@
 - `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
 - Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
 
-Last updated: 2026-12-13 (Phase 2).
+Last updated: 2026-12-24 (Phase 3).
 
 <!-- scorecard:table:start -->
 | ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
@@ -22,8 +22,8 @@ Last updated: 2026-12-13 (Phase 2).
 | SOL-1 | Solana | Instruction coverage with negative tests | 100% | 25/25 instructions (16 escrow + 9 registry) exercised, each with ≥ 1 negative test asserting the exact error code; 60 LiteSVM tests | CI | 2026-12-13 | [solana-ci run 49119162011](https://github.com/Anish2804/hypermesh/actions/runs/49119162011); checklist docs/security/solana-account-validation.md | measured |
 | SOL-2 | Solana | CU per instruction, Anchor vs Pinocchio | table + % saved | open: Pinocchio 11,761 vs Anchor 23,867 CU (50.7% saved); 9-instruction table in BENCHMARKS.md | CI | 2026-12-13 | [solana-ci run 49119162011](https://github.com/Anish2804/hypermesh/actions/runs/49119162011) | measured |
 | SOL-3 | Solana | Fuzz campaign (Trident or equivalent) | results published | 1,000 cases × ≤ 48 actions, model-based (ADR-0020), INV-1..6 checked every step, 0 failures | CI | 2026-12-13 | [solana-ci run 49119453316](https://github.com/Anish2804/hypermesh/actions/runs/49119453316) | measured |
-| SUI-1 | Sui | Move test coverage | report | – | – | – | – | not yet measured |
-| SUI-2 | Sui | Prover specs verified / total | honest list | – | – | – | – | not yet measured |
+| SUI-1 | Sui | Move test coverage | report | 100% on all 5 modules (172 tests); 2 model-based fuzz suites × 1,000 seeds, 0 failures | CI | 2026-12-24 | [sui-ci run 51620339493](https://github.com/Anish2804/hypermesh/actions/runs/51620339493) | measured |
+| SUI-2 | Sui | Prover specs verified / total | honest list | 10 / 10 written specs verified (5 arithmetic and rule, 3 bond, 2 exit); unspecified functions are listed in docs/specs/sui-contracts.md | CI | 2026-12-24 | [sui-ci run 51620339493](https://github.com/Anish2804/hypermesh/actions/runs/51620339493) | measured |
 | XC-1 | Cross-chain | Intent→settlement latency p50/p95, EVM→Solana (testnet) | measured | – | – | – | – | not yet measured |
 | XC-2 | Cross-chain | Intent→settlement latency p50/p95, EVM→Sui (testnet) | measured | – | – | – | – | not yet measured |
 | XC-3 | Cross-chain | Success rate over ≥ 200 scripted intents with faults | measured | – | – | – | – | not yet measured |
@@ -88,3 +88,11 @@ All other rows: unchanged ("not yet measured"). Dev-laptop reference for OPS-1 (
 including first image pulls, 6 s from a fresh clone with images cached (docs/BENCHMARKS.md).
 Phase 0 also produced non-scorecard evidence: token contrast gate 132/132 checks pass (WCAG 2.2 AA),
 gitleaks 0 findings locally, every scaffold builds/tests locally (see the Phase 0 report).
+
+### Phase 3 (2026-12-24)
+```diff
+- | SUI-1 | Move test coverage | – | not yet measured |
++ | SUI-1 | Move test coverage | 100% on all 5 modules, 172 tests, 2 fuzz suites × 1,000 seeds | CI | measured |
+- | SUI-2 | Prover specs verified / total | – | not yet measured |
++ | SUI-2 | Prover specs verified / total | 10 / 10 written specs; coverage of functions is partial | CI | measured |
+```
