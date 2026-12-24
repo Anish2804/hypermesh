@@ -72,7 +72,7 @@ jobs:
           cargo-build-sbf --version 2>/dev/null | grep -q "${CARGO_BUILD_SBF_VERSION}" ||
             cargo install --locked cargo-build-sbf --version "=${CARGO_BUILD_SBF_VERSION}"
           cd contracts/solana
-          cargo build-sbf --manifest-path programs/intent_filler/Cargo.toml --sbf-out-dir target/deploy
+          cargo build-sbf --arch v3 --manifest-path programs/intent_filler/Cargo.toml --sbf-out-dir target/deploy
       - uses: actions/cache@v6
         if: matrix.destination == 'sui'
         id: sui

@@ -68,7 +68,7 @@ jobs:
       - name: Build SBF programs (Anchor x3, Pinocchio x1)
         run: |
           for m in programs/solver_registry programs/intent_escrow programs/intent_filler pinocchio/intent_escrow_pinocchio; do
-            cargo build-sbf --manifest-path "$m/Cargo.toml" --sbf-out-dir target/deploy
+            cargo build-sbf --arch v3 --manifest-path "$m/Cargo.toml" --sbf-out-dir target/deploy
           done
           ls -la target/deploy/*.so
       - name: Tests (LiteSVM integration, negative, CU parity, stateful fuzz)
