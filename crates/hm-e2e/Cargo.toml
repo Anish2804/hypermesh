@@ -1,0 +1,35 @@
+[package]
+name = "hm-e2e"
+description = "End-to-end settlement runs on local chains, with fault injection and an attack suite."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+alloy = { workspace = true, features = ["contract", "json", "network", "provider-anvil-api", "provider-http", "signers", "signer-local", "sol-types"] }
+axum.workspace = true
+clap.workspace = true
+futures.workspace = true
+hm-attester.workspace = true
+hm-chains.workspace = true
+hm-relayer.workspace = true
+hm-solver.workspace = true
+hm-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+solana-keypair.workspace = true
+solana-pubkey.workspace = true
+solana-signer.workspace = true
+sui-crypto.workspace = true
+sui-rpc = { workspace = true, features = ["faucet"] }
+sui-sdk-types.workspace = true
+sui-transaction-builder.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

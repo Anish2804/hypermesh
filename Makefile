@@ -113,6 +113,7 @@ test-web: ## Web unit tests
 	cd apps/web && pnpm test
 
 # ---------------------------------------------------------------- metrics
+DEST ?= solana
 .PHONY: scorecard secrets bench e2e chaos train backtest deploy
 scorecard: ## Regenerate the README "By the numbers" table from docs/SCORECARD.md
 	python3 scripts/scorecard.py
@@ -124,7 +125,13 @@ secrets: ## Scan the working tree and history for secrets
 bench: ## Run benchmarks (suites are added per phase; see docs/BENCHMARK_PLAN.md)
 	@./benchmarks/run.sh
 
-e2e chaos train backtest deploy: ## Implemented in later phases (see docs/PLAN.md)
+e2e: ## Cross-chain E2E on local chains, DEST=solana (default) or sui
+	cargo build -p hm-e2e
+	forge build --root contracts/evm
+	@if [ "$(DEST)" = sui ]; then cd contracts/sui && sui move build; fi
+	./scripts/e2e.sh $(DEST)
+
+chaos train backtest deploy: ## Implemented in later phases (see docs/PLAN.md)
 	@echo "'make $@' is not implemented yet: it arrives in the phase listed in docs/PLAN.md." >&2; exit 2
 
 .PHONY: clean
