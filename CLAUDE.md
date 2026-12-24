@@ -61,18 +61,18 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Area | Pin |
 |---|---|
 | Solidity | solc 0.8.39, evm_version prague, via_ir |
-| Foundry | v1.10.1 |
+| Foundry | v1.10.1 (Anvil container of the lite stack: v1.11.0) |
 | OpenZeppelin | v5.7.0 (submodule) · forge-std v1.18.0 · Permit2 @ a9f1e5cd (canonical address 0x000000000022D473030F116dDEE9F6B43aC78BA3) |
 | Uniswap v4 | v4-core v4.0.0 (submodule, interfaces and libraries only) |
 | Aave | minimal interface from aave-v3-origin v3.7.0; Balancer not used (ADR-0024) |
 | Rust | 1.100.1 (rust-toolchain.toml), edition 2024 |
 | Rust crates | revm 43.0.3, alloy 2.8.0, tokio 1.54.2, crossbeam 0.8.5, rtrb 0.4.1, simd-json 0.19.0, rdkafka 0.40.0, prost 0.14.6, sqlx 0.9.1, redis 1.8.5, axum 0.8.9, proptest 1.12.0, criterion 0.8.2, tracing 0.1.44, opentelemetry 0.33.1 |
 | Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), cargo-build-sbf 4.5.0 (separate crate since Agave 4.5; CI `cargo install`s it), Anchor 1.2.2 (`solana-v4` cohort), pinocchio 0.12.0 (+ pinocchio-token 0.8.0, pinocchio-system 0.7.1), LiteSVM 0.18.4, proptest 1.12.0 (model-based fuzz, ADR-0020; Trident 0.12.0 and mollusk-svm not used), Yellowstone gRPC v18.0.0 (Phase 6) |
-| Sui | CLI/framework testnet-v1.86.0 (docker image mysten/sui-tools:testnet-v1.86.0) |
+| Sui | CLI/framework testnet-v1.86.0 (docker image mysten/sui-tools:testnet-v1.86.1) |
 | Kafka | apache/kafka 4.4.0 (KRaft) |
 | TimescaleDB | timescale/timescaledb 2.32.3-pg18 |
 | Redis | 8.12.2-alpine |
-| Python | 3.13 via uv; torch 2.15.0, fastapi 0.168.0, pydantic 2.14.4, onnxruntime 1.32.0, lightgbm 4.7.0, scikit-learn 1.10.0, mlflow 3.18.1, pyarrow 26.0.1, ruff 0.17.7, mypy 2.4.1, pytest 9.2.0 |
+| Python | 3.13 via uv; torch 2.15.0, fastapi 0.168.0, pydantic 2.14.4, onnxruntime 1.32.0, lightgbm 4.7.0, scikit-learn 1.10.0, mlflow 3.18.1, pyarrow 26.0.1, ruff 0.17.7, mypy 2.5.0, pytest 9.2.0 |
 | C++ | C++20, GCC 15.2 (laptop) + Clang in CI, CMake 4.5.1, Ninja 1.13.2, GoogleTest 1.18.0, Google Benchmark 1.10.0, clang-tidy 23.1.6 |
 | Web | Node 26 LTS (CI; laptop 22), pnpm 12.29.0, Next.js 16.5.1, React 19.3.1, Tailwind 4.3.5 |
 | Analysis | Slither 0.11.6 (`uv tool install`), forge lint, Halmos 0.3.3 (Phase 11), gitleaks 8.30.1. Aderyn is retired upstream (ADR-0018) |
