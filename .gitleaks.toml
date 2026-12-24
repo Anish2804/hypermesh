@@ -3,7 +3,7 @@
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Public Anvil/Hardhat development keys (no value, documented in .env.example)"
 regexes = [
   '''47e179ec197488593b187f80a00eb0da91f1b9d0b13f8733639f19c30a34926a''',
@@ -13,3 +13,10 @@ regexes = [
   '''ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80''',
   '''hypermesh_dev_only''',
 ]
+
+[[allowlists]]
+description = "Public contract addresses (20 bytes; private keys have 32 and still fail)"
+condition = "AND"
+paths = ['''^deployments/testnet\.json$''']
+regexes = ['''^0x[0-9a-fA-F]{40}$''']
+regexTarget = "secret"
