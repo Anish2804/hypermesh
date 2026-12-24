@@ -49,7 +49,7 @@ jobs:
           sui move coverage summary | tee coverage.log
           sed 's/\x1b\[[0-9;]*m//g' coverage.log | awk '
             /Module coverage:/ { n++; if ($NF + 0 < 95) bad = 1 }
-            END { if (n != 5 || bad) { print "coverage gate failed (" n " modules)"; exit 1 } }'
+            END { if (n != 6 || bad) { print "coverage gate failed (" n " modules)"; exit 1 } }'
           { echo '### Sui Move tests'; grep 'Test result' test.log; echo '```'
             grep -A1 '^Module' coverage.log; grep 'Move Coverage:' coverage.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Fuzz (${{ env.FUZZ_SEEDS }} seeds)

@@ -87,9 +87,9 @@ test-rust: ## Rust workspace tests
 	@$(PREFLIGHT) "cargo test"
 	cargo test --workspace
 
-build-solana: ## Build the SBF programs (2 Anchor + 1 Pinocchio) into contracts/solana/target/deploy
+build-solana: ## Build the SBF programs (3 Anchor + 1 Pinocchio) into contracts/solana/target/deploy
 	@$(PREFLIGHT) "cargo build-sbf"
-	cd contracts/solana && for m in programs/solver_registry programs/intent_escrow pinocchio/intent_escrow_pinocchio; do \
+	cd contracts/solana && for m in programs/solver_registry programs/intent_escrow programs/intent_filler pinocchio/intent_escrow_pinocchio; do \
 	  cargo build-sbf --manifest-path $$m/Cargo.toml --sbf-out-dir target/deploy || exit 1; done
 
 test-solana: build-solana ## Solana LiteSVM tests (64 stateful-fuzz cases locally; CI 256/1,000)

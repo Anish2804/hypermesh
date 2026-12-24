@@ -10,6 +10,7 @@ skip-lint = false
 [programs.localnet]
 intent_escrow = "5Y3Abs63A2AhSUsYaN4i21Pz1za9aPVmTmL8YYnZAbyp"
 solver_registry = "3HX78ttUnDAA2xG7BtXCYeUbuwPXCkdNN1nRhC7we8TX"
+intent_filler = "HidvRzwEa8Avn5TSff8KX26s8yyvKVA4gg4zNbN2NmMU"
 
 [provider]
 cluster = "http://127.0.0.1:18899"   # `make svm-up`; devnet only at release (Phase 12)

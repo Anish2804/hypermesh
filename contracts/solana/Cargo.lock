@@ -1669,6 +1669,7 @@ dependencies = [
  "anchor-lang",
  "intent_escrow",
  "intent_escrow_pinocchio",
+ "intent_filler",
  "k256 0.13.4",
  "litesvm",
  "proptest",
@@ -1758,6 +1759,16 @@ dependencies = [
  "pinocchio",
  "pinocchio-system",
  "pinocchio-token",
+]
+
+[[package]]
+name = "intent_filler"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "anchor-spl",
+ "solana-keccak-hasher",
+ "solana-secp256k1-recover",
 ]
 
 [[package]]

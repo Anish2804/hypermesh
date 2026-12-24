@@ -28,10 +28,12 @@ pub use intent_escrow::error::EscrowError;
 pub use intent_escrow::state::{
     DomainConfig, EscrowConfig, Fill, Intent, IntentStatus, MintConfig, Order,
 };
+pub use intent_filler::{fill_auth_digest, FillRecord, FillerError};
 pub use solver_registry::{RegistryError, SlashReason, Solver};
 
 pub const ESCROW: Pubkey = intent_escrow::ID;
 pub const REGISTRY: Pubkey = solver_registry::ID;
+pub const FILLER: Pubkey = intent_filler::ID;
 pub const TOKEN: Pubkey = spl_token_interface::ID;
 
 /// This chain's domain id (Solana localnet, docs/specs/domains.md).
@@ -85,6 +87,9 @@ pub fn solver_pda(authority: &Pubkey) -> Pubkey {
 }
 pub fn bond_pda(id: &[u8; 32]) -> Pubkey {
     pda(&[b"bond", id], &REGISTRY)
+}
+pub fn fill_record_pda(id: &[u8; 32], solver: &[u8; 20]) -> Pubkey {
+    pda(&[b"fill", id, solver], &FILLER)
 }
 fn programdata_pda(program: &Pubkey) -> Pubkey {
     pda(
@@ -190,7 +195,11 @@ impl Env {
     pub fn deploy_only(same_mint: bool) -> Self {
         let mut svm = LiteSVM::new();
         let admin = Keypair::new();
-        for (id, name) in [(ESCROW, "intent_escrow"), (REGISTRY, "solver_registry")] {
+        for (id, name) in [
+            (ESCROW, "intent_escrow"),
+            (REGISTRY, "solver_registry"),
+            (FILLER, "intent_filler"),
+        ] {
             svm.add_program(id, &program_bytes(name))
                 .expect("load program");
             set_upgrade_authority(&mut svm, &id, Some(admin.pubkey()));

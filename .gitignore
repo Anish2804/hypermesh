@@ -75,3 +75,4 @@ infra/**/volumes/
 .DS_Store
 *.swp
 .claude/settings.local.json
+contracts/sui/traces/
