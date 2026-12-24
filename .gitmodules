@@ -7,3 +7,6 @@
 [submodule "contracts/evm/lib/permit2"]
 	path = contracts/evm/lib/permit2
 	url = https://github.com/Uniswap/permit2
+[submodule "contracts/evm/lib/v4-core"]
+	path = contracts/evm/lib/v4-core
+	url = https://github.com/Uniswap/v4-core
