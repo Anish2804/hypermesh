@@ -46,7 +46,7 @@ Relayer, 3 attesters (separate keys), reference solver plus bad-solver mode, SDK
 - **Result:** gate met on local chains (`hm-e2e`, docs/SCORECARD.md XC-3..6). Testnet latency (XC-1, XC-2) is still
   open: it needs a testnet deployment.
 
-## Phase 5: DeFi modules `[ ]`
+## Phase 5: DeFi modules `[x]`
 Uniswap v4 hook(s), FlashArbRouter, LiquidationVault, fork tests at a pinned block.
 - **Gate:** arbitrage and liquidation execute on a mainnet fork with profit-or-revert; hook threat notes.
 
