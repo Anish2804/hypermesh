@@ -34,6 +34,24 @@ jobs:
       - name: Gas snapshot regression check
         run: FOUNDRY_PROFILE=gas FORGE_SNAPSHOT_CHECK=true forge test
 
+  fork:
+    # Mainnet state at a pinned block, read-only. The RPC responses are cached, so reruns are offline.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { FOUNDRY_PROFILE: fork }
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: { version: "${{ env.FOUNDRY_VERSION }}", cache: false }
+      - uses: actions/cache@v6
+        with:
+          path: ~/.foundry/cache/rpc
+          key: fork-rpc-${{ hashFiles('contracts/evm/test/fork/**') }}
+          restore-keys: fork-rpc-
+      - run: set -o pipefail; forge test --threads 2 -vv | tee fork.log
+      - run: grep -E 'PASS|FAIL|SIMULATED' fork.log >> "$GITHUB_STEP_SUMMARY"
+
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 30
