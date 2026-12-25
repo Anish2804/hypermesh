@@ -1,5 +1,6 @@
-//! `hm-strategies`: Allowed strategies only: atomic arbitrage, non-victim backruns, liquidations (ADR-0002).
-//!
-//! Status: scaffold only (Phase 0). Implementation lands in Phase 7; see docs/PLAN.md.
-//! This crate intentionally exports nothing yet so no caller can depend on
-//! unimplemented behaviour.
+//! `hm-strategies`: allowed strategies only: atomic arbitrage, backruns of state changes that
+//! already happened, liquidations (ADR-0002). Nothing here reads pending transactions.
+#![deny(clippy::float_arithmetic)]
+
+pub mod arbitrage;
+pub mod market;

@@ -12,3 +12,5 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy.workspace = true
+thiserror.workspace = true

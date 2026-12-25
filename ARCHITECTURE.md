@@ -55,6 +55,6 @@ security of that protocol.
 ## Sequence diagrams (to be added as each flow is built)
 - Intent lifecycle (Phase 4)
 - Attestation and settlement (Phase 4)
-- Searcher hot path (Phase 7)
+- Searcher (Phase 7): docs/specs/searcher.md
 - Pipeline with reorg handling (Phase 6): docs/specs/pipeline.md
 - ML serving with fallback (Phase 9)

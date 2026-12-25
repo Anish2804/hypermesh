@@ -24,7 +24,9 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
   VolatilityFeeHook), fork tests in `test/fork`; ADR-0024; docs/security/volatility-fee-hook.md.
 - Phase 6 (data pipeline): complete, tag `phase-6-complete`. `pipeline/{kafka,indexer,consumers,migrations,e2e}`
   (`hm-stream`, `hm-indexer`, `hm-sink`, `hm-pipeline-e2e`); spec docs/specs/pipeline.md; runbook docs/runbooks/pipeline.md; ADR-0026.
-- Next: Phase 7 (searcher).
+- Phase 7 (searcher): complete, tag `phase-7-complete`. `hm-{ingest,normalizer,evm-sim,svm-sim,strategies,risk,executor,searcher}`,
+  recorded mainnet data in their `fixtures`; spec docs/specs/searcher.md; ADR-0027. No liquidations, relays or Sepolia run yet.
+- Next: Phase 8 (backtester, analytics, paper engine).
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -56,7 +58,7 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Solana RPC / WS / faucet | 18899 / 18900 / 18990 (gossip 18001, dynamic 18002-18030) |
 | Sui RPC / faucet | 19000 / 19123 |
 | Relayer API / attesters | 18100 / 18101+ |
-| E2E Anvil (`scripts/e2e.sh`, `scripts/pipeline.sh`) | 18546 |
+| E2E Anvil (`scripts/e2e.sh`, `scripts/pipeline.sh`, `scripts/searcher.sh`) | 18546 |
 | Schema registry (Karapace) | 18085 |
 | Reserved (later phases) | API 18080, ML serving 18081, Prometheus 18090, Grafana 18300, web 18000 |
 
@@ -111,6 +113,9 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 - Kafka: a fenced transactional producer fails its sends with "purged"; the reason is only in `client().fatal_error()`.
 - Every reader of a chain topic must use `KnownSchemas::read`, or readers disagree about which messages count.
 - Public Solana devnet limits each RPC method to a few calls per second (429). `scripts/pipeline-testnet.sh` copes with it.
+- `eth.drpc.org` drops a request now and then: use short timeouts and retries. It refuses `eth_getAccountInfo`. Bulk storage reads
+  go through `eth_call` with a code override (`scripts/record-searcher.py`).
+- `HM_CASES=n` shortens the v3 differential test while developing, `RAYDIUM_CASES=n` the Raydium one.
 - Anvil gives every block a new second, so instant mining runs its clock ahead of real time and of Solana and Sui.
   The harness uses instant blocks for setup only, then 1 s blocks.
 
@@ -122,6 +127,7 @@ make up                           # LITE stack: timescaledb + redis + anvil, wai
 make up-data / make up-sui        # add Kafka / Sui localnet only when a phase needs them
 make up-pipeline                  # only timescaledb, redis, kafka and the schema registry
 make pipeline                     # pipeline run with reorgs and crashes on its own Anvil (~2 min)
+make searcher                     # searcher on recorded mainnet state, with reorgs (~20 s)
 make svm-up / make svm-down       # native solana-test-validator on 18899
 make down                         # stop this project's containers (volumes kept)
 make lint / make test             # fast checks / unit tests at local depth

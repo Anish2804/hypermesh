@@ -1,5 +1,10 @@
-//! `hm-evm-sim`: revm-based EVM state simulation and native Uniswap v2/v3 pool math.
+//! `hm-evm-sim`: exact Uniswap v2 and v3 swap math without allocations, and transaction simulation
+//! in revm.
 //!
-//! Status: scaffold only (Phase 0). Implementation lands in Phase 7; see docs/PLAN.md.
-//! This crate intentionally exports nothing yet so no caller can depend on
-//! unimplemented behaviour.
+//! The math finds candidates quickly. revm runs the real contracts and has the last word. The tests
+//! compare the two on the bytecode of mainnet pools.
+#![deny(clippy::float_arithmetic)]
+
+pub mod v2;
+pub mod v3;
+pub mod vm;

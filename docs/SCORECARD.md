@@ -7,7 +7,7 @@
 - `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
 - Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
 
-Last updated: 2026-12-25 (Phase 6).
+Last updated: 2026-12-25 (Phase 7).
 
 <!-- scorecard:table:start -->
 | ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
@@ -31,14 +31,14 @@ Last updated: 2026-12-25 (Phase 6).
 | XC-5 | Cross-chain | Refund correctness | 100% | 120 / 120 refunds correct, 96 of them with the solver bond paid to the user (local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
 | XC-6 | Cross-chain | Lost / double-settled intents in failure drills | 0 | 0 lost, 0 double-settled over 400 intents; every payout and origin balance checked (local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
 | DEFI-1 | DeFi | Arbitrage and liquidation on mainnet state, profit or revert | executes, reverts without profit | 5 / 5 tests on recorded state of block 26,564,000 (SIMULATED): 2 liquidations of a real position, 2 arbitrages after an induced price gap, 1 healthy position rejected | CI | 2026-12-24 | [evm-ci run 51644090129](https://github.com/Anish2804/hypermesh/actions/runs/51644090129) (fork job) | measured |
-| LL-1 | Engine | Normalizer throughput per core (compact msgs) | ≥ 500k msg/s | – | – | – | – | not yet measured |
-| LL-2 | Engine | Tick-to-normalized latency p50/p99/p99.9 | measured | – | – | – | – | not yet measured |
-| LL-3 | Engine | Tick-to-decision p99 (single-pool arb check) | < 1 ms | – | – | – | – | not yet measured |
-| LL-4 | Engine | Opportunity→simulated bundle p50/p95; sims/s/core | measured | – | – | – | – | not yet measured |
-| LL-5 | Engine | Hot-path heap allocations after warmup | 0 | – | – | – | – | not yet measured |
-| LL-6 | Engine | Ring-buffer stress message loss | 0 or counted policy | – | – | – | – | not yet measured |
-| LL-7 | Engine | Differential pool-math cases matching on-chain (v2/v3) | ≥ 10,000, exact | – | – | – | – | not yet measured |
-| LL-8 | Engine | Detector precision/recall vs brute-force oracle | measured | – | – | – | – | not yet measured |
+| LL-1 | Engine | Normalizer throughput per core (compact msgs) | ≥ 500k msg/s | 1.33M msg/s, one core (5 runs: 1.11M to 1.61M; raw JSON logs of real blocks) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 7 | measured |
+| LL-2 | Engine | Tick-to-normalized latency p50/p99/p99.9 | measured | p50 0.86 µs, p99 2.4 µs, p99.9 8.3 µs (median of 5 runs, 37,518 samples each, in memory) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 7 | measured |
+| LL-3 | Engine | Tick-to-decision p99 (single-pool arb check) | < 1 ms | p99 0.43 ms, p50 42 µs (median of 5 runs, worst p99 0.52 ms; 5 pools, all pairs with the changed pool) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 7 | measured |
+| LL-4 | Engine | Opportunity→simulated bundle p50/p95; sims/s/core | measured | block header → simulated p50 10.1 ms, p95 14.5 ms, of which decision 0.7 / 1.1 ms (local node; sims/s not measured) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 7 | measured |
+| LL-5 | Engine | Hot-path heap allocations after warmup | 0 | 0 allocations from raw log to decision over 962 pool updates (100 real mainnet blocks) | CI | 2026-12-25 | [rust-ci run 51813163608](https://github.com/Anish2804/hypermesh/actions/runs/51813163608), `hm-strategies` test `allocations` | measured |
+| LL-6 | Engine | Ring-buffer stress message loss | 0 or counted policy | – | – | – | no ring buffer in the design, ADR-0027 | n/a yet |
+| LL-7 | Engine | Differential pool-math cases matching on-chain (v2/v3) | ≥ 10,000, exact | ≥ 10,000 v2 quotes and ≥ 10,800 v3 swaps (4 fee tiers) compared with mainnet pool bytecode in revm, 0 differences; the tests enforce these minimums | CI | 2026-12-25 | [rust-ci run 51813163608](https://github.com/Anish2804/hypermesh/actions/runs/51813163608), `hm-evm-sim` test `differential` | measured |
+| LL-8 | Engine | Detector precision/recall vs brute-force oracle | measured | 0 invented, 0 missed; 747 opportunities in 962 states of 5 pools (recorded mainnet blocks, before gas, most states mid-block) | CI | 2026-12-25 | [rust-ci run 51813163608](https://github.com/Anish2804/hypermesh/actions/runs/51813163608), `hm-strategies` test `replay` | measured |
 | BT-1 | Backtester | Replay throughput, single thread | ≥ 1M events/s | – | – | – | – | not yet measured |
 | BT-2 | Backtester | Determinism: identical hash across runs | ≥ 10 runs | – | – | – | – | not yet measured |
 | BT-3 | Backtester | C++ vs Python reference match | within tolerance | – | – | – | – | not yet measured |
@@ -141,3 +141,17 @@ Times are Sepolia block timestamps, so they are multiples of its 12 s block time
 + | DP-7 | Backfill speed | 490 blocks/s (Sepolia) | dev laptop | measured |
 ```
 Only DP-4 and DP-5 are published; the others are latency and load numbers from the laptop.
+
+### Phase 7 (2026-12-25)
+```diff
+- | LL-1..LL-8 | Engine | – | not yet measured |
++ | LL-1 | Normalizer throughput per core | 1.33M msg/s | dev laptop | measured |
++ | LL-2 | Tick-to-normalized p50 / p99 / p99.9 | 0.86 / 2.4 / 8.3 µs | dev laptop | measured |
++ | LL-3 | Tick-to-decision p99 | 0.43 ms, target < 1 ms | dev laptop | measured |
++ | LL-4 | Block header → simulated p50 / p95 | 10.1 / 14.5 ms | dev laptop | measured |
++ | LL-5 | Hot-path heap allocations | 0 | CI | measured |
++ | LL-6 | Ring-buffer message loss | no ring buffer | – | n/a yet |
++ | LL-7 | Differential pool math | ≥ 10,000 v2 and ≥ 10,800 v3, exact | CI | measured |
++ | LL-8 | Detector vs brute force | 0 invented, 0 missed | CI | measured |
+```
+Only LL-5, LL-7 and LL-8 are published. Profits are not listed: they are simulated and before gas.
