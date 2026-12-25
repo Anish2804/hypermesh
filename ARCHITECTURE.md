@@ -25,7 +25,7 @@ flowchart LR
     STR --> SIM[hm-evm-sim / hm-svm-sim] --> RISK[hm-risk] --> EXE[hm-executor]
   end
   subgraph Data["Data + ML"]
-    IDX[hm-indexer] --> K[(Kafka)] --> CON[hm-consumers] --> TS[(TimescaleDB)] & RD[(Redis)]
+    IDX[hm-indexer] --> K[(Kafka)] --> CON[hm-sink] --> TS[(TimescaleDB)] & RD[(Redis)]
     TS --> FEAT[ml features] --> SERVE[FastAPI inference]
   end
   API[hm-api (Axum)] --> WEB[HyperMesh Terminal (Next.js)]
@@ -40,7 +40,7 @@ flowchart LR
 | Sui Move modules (intent_escrow, solver_registry, orderbook) | contracts/sui | 3 | planned |
 | Relayer, attesters, solver | crates/hm-relayer, hm-attester, hm-solver | 4 | planned |
 | DeFi modules (v4 hooks, FlashArbRouter, LiquidationVault) | contracts/evm/src/{amm,flash,liquidation} | 5 | planned |
-| Indexer, Kafka, sinks | pipeline/ | 6 | planned |
+| Indexer, Kafka, sinks | pipeline/ | 6 | built (docs/specs/pipeline.md) |
 | Searcher hot path | crates/hm-{ingest,normalizer,evm-sim,svm-sim,strategies,risk,executor} | 7 | planned |
 | Backtester and paper engine | cpp/backtester, crates/hm-paper | 8 | planned |
 | ML training and serving | ml/ | 9 | planned |
@@ -56,5 +56,5 @@ security of that protocol.
 - Intent lifecycle (Phase 4)
 - Attestation and settlement (Phase 4)
 - Searcher hot path (Phase 7)
-- Pipeline with reorg handling (Phase 6)
+- Pipeline with reorg handling (Phase 6): docs/specs/pipeline.md
 - ML serving with fallback (Phase 9)

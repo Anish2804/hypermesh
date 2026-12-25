@@ -2,9 +2,9 @@ name: rust-ci
 on:
   push:
     branches: [main]
-    paths: ["crates/**", "pipeline/indexer/**", "pipeline/consumers/**", "services/api/**", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/**", ".github/workflows/rust-ci.yml"]
+    paths: ["crates/**", "pipeline/**", "services/api/**", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/**", ".github/workflows/rust-ci.yml"]
   pull_request:
-    paths: ["crates/**", "pipeline/indexer/**", "pipeline/consumers/**", "services/api/**", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/**", ".github/workflows/rust-ci.yml"]
+    paths: ["crates/**", "pipeline/**", "services/api/**", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/**", ".github/workflows/rust-ci.yml"]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }

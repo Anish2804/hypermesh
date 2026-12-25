@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package hypermesh.v1;
+
+// The value of every message on a chain topic. It must stay the first message in this file: the
+// wire format names it by position.
+message ChainRecord {
+  // Stream name, such as `evm-11155111`. Same as in the topic name.
+  string chain = 1;
+  oneof kind {
+    Block block = 2;
+    Rollback rollback = 3;
+  }
+}
+
+// A position on a chain: EVM block, Solana slot or Sui checkpoint.
+message BlockRef {
+  uint64 number = 1;
+  // 32 bytes.
+  bytes hash = 2;
+}
+
+// All indexed events after `prev`, up to and including `id`. Blocks without events may be skipped,
+// so `prev` is the previous block of this stream and not always the parent.
+message Block {
+  BlockRef id = 1;
+  // Absent only on the first block of a stream.
+  BlockRef prev = 2;
+  uint64 timestamp_ms = 3;
+  // When the indexer read the block, by its own clock.
+  uint64 observed_at_ms = 4;
+  repeated Event events = 5;
+}
+
+// Everything after `to` is no longer on the chain.
+message Rollback {
+  // Absent if nothing of the stream is left.
+  BlockRef to = 1;
+  uint64 observed_at_ms = 2;
+}
+
+message Event {
+  // Position in the block. Unique per block, increasing, not always contiguous.
+  uint32 index = 1;
+  // EVM transaction hash, Solana signature or Sui digest.
+  bytes tx = 2;
+  // Contract, program or package that emitted the event.
+  bytes emitter = 3;
+  oneof body {
+    IntentOpened intent_opened = 10;
+    IntentClaimed intent_claimed = 11;
+    IntentSettled intent_settled = 12;
+    IntentRefunded intent_refunded = 13;
+    IntentCancelled intent_cancelled = 14;
+    InvalidFillReported invalid_fill_reported = 15;
+    IntentFilled intent_filled = 16;
+    EvmLog evm_log = 17;
+  }
+}
+
+message IntentOpened {
+  bytes intent_id = 1;
+  bytes user = 2;
+  bytes input_token = 3;
+  // uint256, 32 bytes big-endian, base units.
+  bytes input_amount = 4;
+  uint64 destination_domain = 5;
+  bytes output_token = 6;
+  uint64 min_output_amount = 7;
+  bytes recipient = 8;
+  bytes exclusive_solver = 9;
+  uint64 open_deadline = 10;
+  uint64 fill_deadline = 11;
+}
+
+message IntentClaimed {
+  bytes intent_id = 1;
+  bytes solver = 2;
+}
+
+message IntentSettled {
+  bytes intent_id = 1;
+  bytes solver = 2;
+  bytes destination_tx_ref = 3;
+  uint64 output_amount = 4;
+}
+
+message IntentRefunded {
+  bytes intent_id = 1;
+  bytes user = 2;
+  bool solver_slashed = 3;
+}
+
+message IntentCancelled {
+  bytes intent_id = 1;
+  bytes user = 2;
+}
+
+message InvalidFillReported {
+  bytes intent_id = 1;
+  bytes solver = 2;
+  bytes destination_tx_ref = 3;
+}
+
+// A fill record on a destination chain.
+message IntentFilled {
+  bytes intent_id = 1;
+  bytes solver = 2;
+  bytes output_token = 3;
+  uint64 output_amount = 4;
+  bytes recipient = 5;
+  uint64 fill_timestamp = 6;
+  // As attested on the origin (docs/specs/fills.md).
+  bytes destination_tx_ref = 7;
+}
+
+// Any other log of an indexed EVM contract, such as registry and admin events.
+message EvmLog {
+  repeated bytes topics = 1;
+  bytes data = 2;
+}

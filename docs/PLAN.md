@@ -50,10 +50,12 @@ Relayer, 3 attesters (separate keys), reference solver plus bad-solver mode, SDK
 Uniswap v4 hook(s), FlashArbRouter, LiquidationVault, fork tests at a pinned block.
 - **Gate:** arbitrage and liquidation execute on a mainnet fork with profit-or-revert; hook threat notes.
 
-## Phase 6: Data pipeline `[ ]`
+## Phase 6: Data pipeline `[x]`
 Rust indexer → Kafka (KRaft + schema registry) → TimescaleDB / Redis sinks, DLQ, backfill.
 - **Gate:** reorg replay suite (depth 1..N) → 0 duplicates / 0 gaps; idempotent replay → identical
   state; consumer crash/resume → 0 loss; end-to-end latency measured (laptop = dev numbers only).
+- **Result:** gate met (`hm-pipeline-e2e`, docs/SCORECARD.md DP-1..7; docs/specs/pipeline.md). The three testnets are indexed
+  and match the recorded testnet run.
 
 ## Phase 7: Searcher `[ ]` (SECOND MAJOR MILESTONE, MVP CUT 2)
 Normalizer, revm + SVM simulation, strategies (allowed set only), bundle builder, fork/testnet executor, risk.

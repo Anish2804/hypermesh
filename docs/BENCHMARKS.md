@@ -21,7 +21,7 @@ is excluded. Missed targets are published with the real number and an explanatio
 | Normalizer throughput / latency | 7 | `make bench` → `benchmarks/normalizer` | not implemented |
 | Tick-to-decision hot path | 7 | `benchmarks/hotpath` | not implemented |
 | revm simulation throughput | 7 | `benchmarks/evm-sim` | not implemented |
-| Kafka end-to-end | 6 | `benchmarks/kafka-e2e` | not implemented |
+| Kafka end-to-end | 6 | `HM_PROFILE=release make pipeline` | implemented |
 | Backtester replay | 8 | `benchmarks/backtester` | not implemented |
 | k6 API load | 11 | `benchmarks/k6` | not implemented |
 | Chaos | 11 | `make chaos` | not implemented |
@@ -78,3 +78,23 @@ is excluded. Missed targets are published with the real number and an explanatio
   `report_invalid_fill` and `refund_claimed` vary by tens of CU between runs (input-dependent
   comparisons). A dev-laptop build with cargo-build-sbf 4.1.0 gives Pinocchio `open` = 11,998, a different binary,
   so it's not comparable with the CI number above.
+
+### Phase 6: data pipeline (dev laptop, 2026-12-25, not published)
+`HM_PROFILE=release scripts/pipeline.sh --depth 20 --repeat 1 --latency-blocks 300 --load-events 1000000`, all services, Kafka,
+TimescaleDB and the chain on one 8 GB laptop (WSL2).
+| Metric | Result | How it is measured |
+|---|---|---|
+| Block → TimescaleDB | p50 24 ms, p95 41 ms, max 157 ms | wall clock before `evm_mine` to `pg_xact_commit_timestamp` of the block's row; 300 blocks, 100 ms apart |
+| Block → Redis | p50 20 ms, p95 33 ms, max 150 ms | same start, to the server time in the script that writes the block |
+| Kafka → TimescaleDB | 37k events/s (**target 50k missed**) | 1M synthetic (SEED) events, 100 per block, published before the sink starts; first to last commit |
+| Hourly dashboard query | p50 0.9 ms, p95 2.0 ms | 200 runs over `events_hourly`, one week |
+| Backfill, Sepolia | 490 blocks/s | 4,853 blocks, 109 events, free public RPC, 2,000-block ranges; start to "caught up" |
+
+- **Latency is a local best case:** a local chain polled every 20 ms. On a public chain the poll interval (500 ms by default)
+  and the node's own delay come on top.
+- **Throughput:** debug builds reached 43k to 50k in shorter or other runs, and the release build isn't faster, so the limit is
+  the single database writer (two indexes, JSON) and not our code. `COPY` instead of `unnest` or one writer per chain
+  would be the next steps. Real load is far lower: the busiest stream here has about 100 events a day.
+- **On the CI runner** (shared, 2M events, also not published): 61k events/s, block → TimescaleDB p95 32 ms, → Redis p95 27 ms.
+- **One run each,** not the five the methodology asks for, so treat these as an order of magnitude.
+

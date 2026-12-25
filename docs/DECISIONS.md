@@ -157,7 +157,7 @@ SIMULATED · INDUCED STATE.
 | A6 | DeepBook v3 (or another DEX) available on Sui testnet | 3 | our own orderbook module as the venue |
 | A7 | Uniswap v4 PoolManager deployment on Sepolia | 5 | fork tests against the mainnet PoolManager |
 | A8 | Free public RPC offers no reliable mainnet pending-tx stream | 6/7 | fork mempool + any public WS that allows it; documented |
-| A9 | Schema registry choice (Karapace vs Confluent Schema Registry; licence trade-off) | 6 | ADR at Phase 6 |
+| A9 | Schema registry choice (Karapace vs Confluent Schema Registry; licence trade-off) | 6 | resolved: Karapace, ADR-0026 |
 
 ---
 
@@ -332,3 +332,26 @@ standard GitHub-hosted runners are free. Testnet tokens come from faucets, RPC f
 5. **Latency (XC-1, XC-2) is recorded as `dev laptop`** and not published, like every latency (ADR-0021), although block times
    and finality of the public chains dominate it.
 6. **Open for Phase 12:** source verification on explorers, hosted services, separate operators.
+
+## ADR-0026: Data pipeline design (Phase 6)
+**Status:** Accepted (2026-12-25)
+1. **Linked blocks and explicit rollbacks** (docs/specs/pipeline.md) instead of one message per event with a confirmation
+   depth. Every message names the block before it, so a consumer detects a loss itself. Waiting for confirmations would
+   delay every event by minutes and still need a reorg path.
+2. **The topic is the indexer's only state.** A separate cursor could disagree with what was published. Kafka transactions
+   make each step atomic and shut out a second indexer.
+3. **Sinks store their position with the data** instead of using Kafka consumer offsets. That gives exactly-once results
+   without a distributed transaction. Trade-off: no consumer groups, so a chain's stream isn't split over processes.
+4. **One partition per chain,** because order matters. Throughput is per chain, and far above what any chain here emits.
+5. **Karapace 6.2.4 as the schema registry** (Apache 2.0, closes A9). Confluent's is under the Community License. The API is
+   the same. The image is large (2.45 GB on disk, about 120 MB of memory).
+6. **Protobuf compiled with `protox`,** so no `protoc` is needed.
+7. **Solana fills come from the record accounts,** not from logs: nodes cut off long logs, and a transaction could use that to
+   hide its event. Records are never changed or closed.
+8. **Dead letters are a TimescaleDB table,** written in the same transaction as the position, and not a Kafka topic, which
+   could fail separately. Redis only counts them.
+9. **Redis runs with `noeviction`** (was `allkeys-lru`). Eviction would remove parts of the state without a trace; the sink
+   limits its own size.
+10. **Polling, not subscriptions.** It works with every free RPC and has one recovery path. Trade-off: up to one poll interval
+    of extra latency.
+11. **Not used from the plan:** Yellowstone gRPC, because no free endpoint exists (ADR-0021).

@@ -1,12 +1,13 @@
 name: e2e
 # stack-smoke: a fresh checkout brings the lite stack up healthy (Phase 0 gate).
+# pipeline: reorgs, crashes, bad and lost messages, audited against the chain (Phase 6 gate).
 # settlement: cross-chain intents on local chains with injected faults and attacks (Phase 4 gate).
 on:
   push:
     branches: [main]
-    paths: ["docker-compose.yml", "Makefile", "scripts/**", "infra/**", "contracts/**", "crates/**", "Cargo.lock", ".github/workflows/e2e.yml"]
+    paths: ["docker-compose.yml", "Makefile", "scripts/**", "infra/**", "contracts/**", "crates/**", "pipeline/**", "Cargo.lock", ".github/workflows/e2e.yml"]
   pull_request:
-    paths: ["docker-compose.yml", "Makefile", "scripts/**", "infra/**", "contracts/**", "crates/**", "Cargo.lock", ".github/workflows/e2e.yml"]
+    paths: ["docker-compose.yml", "Makefile", "scripts/**", "infra/**", "contracts/**", "crates/**", "pipeline/**", "Cargo.lock", ".github/workflows/e2e.yml"]
   schedule: [{ cron: "41 3 * * *" }]
   workflow_dispatch:
 permissions: { contents: read }
@@ -29,6 +30,30 @@ jobs:
         run: docker compose --profile full logs --tail=200
       - if: always()
         run: docker compose --profile full down -v
+
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { HM_SKIP_PREFLIGHT: "1", HM_PROFILE: release }
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with: { version: v1.10.1 }
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Start the stack while building
+        run: |
+          make up-pipeline > stack.log 2>&1 & stack=$!
+          forge build --root contracts/evm
+          cargo build --release --locked -p hm-indexer -p hm-consumers -p hm-pipeline-e2e
+          wait "$stack" || { cat stack.log; exit 1; }
+      - name: Reorgs of depth 1 to 40, three times each, with crashes
+        run: scripts/pipeline.sh --depth 40 --repeat 3 --latency-blocks 300 --load-events 2000000
+      - if: always()
+        run: |
+          { echo '```json'; cat .local/pipeline/report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 40 .local/pipeline/*.log
 
   settlement:
     name: settlement (${{ matrix.destination }})

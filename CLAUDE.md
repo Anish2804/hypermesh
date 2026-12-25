@@ -22,7 +22,9 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
   (never in the repo), ADR-0025. The DeFi contracts and the Solana/Sui escrows are not deployed.
 - Phase 5 (DeFi modules): complete, tag `phase-5-complete`. `contracts/evm/src/defi` (FlashArbRouter, LiquidationVault,
   VolatilityFeeHook), fork tests in `test/fork`; ADR-0024; docs/security/volatility-fee-hook.md.
-- Next: Phase 6 (data pipeline).
+- Phase 6 (data pipeline): complete, tag `phase-6-complete`. `pipeline/{kafka,indexer,consumers,migrations,e2e}`
+  (`hm-stream`, `hm-indexer`, `hm-sink`, `hm-pipeline-e2e`); spec docs/specs/pipeline.md; runbook docs/runbooks/pipeline.md; ADR-0026.
+- Next: Phase 7 (searcher).
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -54,8 +56,9 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Solana RPC / WS / faucet | 18899 / 18900 / 18990 (gossip 18001, dynamic 18002-18030) |
 | Sui RPC / faucet | 19000 / 19123 |
 | Relayer API / attesters | 18100 / 18101+ |
-| E2E Anvil (`scripts/e2e.sh`) | 18546 |
-| Reserved (later phases) | API 18080, ML serving 18081, schema registry 18085, Prometheus 18090, Grafana 18300, web 18000 |
+| E2E Anvil (`scripts/e2e.sh`, `scripts/pipeline.sh`) | 18546 |
+| Schema registry (Karapace) | 18085 |
+| Reserved (later phases) | API 18080, ML serving 18081, Prometheus 18090, Grafana 18300, web 18000 |
 
 ## Pinned versions (verified 2026-12-13 against registries / GitHub releases)
 | Area | Pin |
@@ -67,9 +70,9 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 | Aave | minimal interface from aave-v3-origin v3.7.0; Balancer not used (ADR-0024) |
 | Rust | 1.100.1 (rust-toolchain.toml), edition 2024 |
 | Rust crates | revm 43.0.3, alloy 2.8.0, tokio 1.54.2, crossbeam 0.8.5, rtrb 0.4.1, simd-json 0.19.0, rdkafka 0.40.0, prost 0.14.6, sqlx 0.9.1, redis 1.8.5, axum 0.8.9, proptest 1.12.0, criterion 0.8.2, tracing 0.1.44, opentelemetry 0.33.1 |
-| Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), cargo-build-sbf 4.5.0 (separate crate since Agave 4.5; CI `cargo install`s it), Anchor 1.2.2 (`solana-v4` cohort), pinocchio 0.12.0 (+ pinocchio-token 0.8.0, pinocchio-system 0.7.1), LiteSVM 0.18.4, proptest 1.12.0 (model-based fuzz, ADR-0020; Trident 0.12.0 and mollusk-svm not used), Yellowstone gRPC v18.0.0 (Phase 6) |
+| Solana | Agave CLI 4.5.0 (CI; laptop has 4.1.2), cargo-build-sbf 4.5.0 (separate crate since Agave 4.5; CI `cargo install`s it), Anchor 1.2.2 (`solana-v4` cohort), pinocchio 0.12.0 (+ pinocchio-token 0.8.0, pinocchio-system 0.7.1), LiteSVM 0.18.4, proptest 1.12.0 (model-based fuzz, ADR-0020; Trident 0.12.0 and mollusk-svm not used); Yellowstone gRPC not used (ADR-0026) |
 | Sui | CLI/framework testnet-v1.86.0 (docker image mysten/sui-tools:testnet-v1.86.1) |
-| Kafka | apache/kafka 4.4.0 (KRaft) |
+| Kafka | apache/kafka 4.4.0 (KRaft); schema registry ghcr.io/aiven-open/karapace 6.2.4 |
 | TimescaleDB | timescale/timescaledb 2.32.3-pg18 |
 | Redis | 8.12.2-alpine |
 | Python | 3.13 via uv; torch 2.15.0, fastapi 0.168.0, pydantic 2.14.4, onnxruntime 1.32.0, lightgbm 4.7.0, scikit-learn 1.10.0, mlflow 3.18.1, pyarrow 26.0.1, ruff 0.17.7, mypy 2.5.0, pytest 9.2.0 |
@@ -105,6 +108,9 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 
 - **Port 18545 may be another project's Anvil** (`agentrail-anvil` uses it too). Check `docker ps` before pointing
   anything at it. `hm-e2e` moves the chain's clock, so it has no default RPC and the script starts its own node.
+- Kafka: a fenced transactional producer fails its sends with "purged"; the reason is only in `client().fatal_error()`.
+- Every reader of a chain topic must use `KnownSchemas::read`, or readers disagree about which messages count.
+- Public Solana devnet limits each RPC method to a few calls per second (429). `scripts/pipeline-testnet.sh` copes with it.
 - Anvil gives every block a new second, so instant mining runs its clock ahead of real time and of Solana and Sui.
   The harness uses instant blocks for setup only, then 1 s blocks.
 
@@ -114,6 +120,8 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 make help                         # all targets
 make up                           # LITE stack: timescaledb + redis + anvil, waits healthy, runs smoke checks
 make up-data / make up-sui        # add Kafka / Sui localnet only when a phase needs them
+make up-pipeline                  # only timescaledb, redis, kafka and the schema registry
+make pipeline                     # pipeline run with reorgs and crashes on its own Anvil (~2 min)
 make svm-up / make svm-down       # native solana-test-validator on 18899
 make down                         # stop this project's containers (volumes kept)
 make lint / make test             # fast checks / unit tests at local depth

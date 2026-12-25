@@ -36,6 +36,7 @@ Latency numbers from this machine are labelled `dev laptop` and are never publis
 | C++ sanitizers (ASan/UBSan/TSan), Clang builds | GCC only | ✅ | |
 | Lighthouse CI, bundle budgets, axe, visual regression | | ✅ | |
 | E2E on lightweight stacks | one at a time | ✅ | |
+| Pipeline run (`make pipeline`, ~1 GB of containers) | ✅ on its own | ✅ (`e2e.yml` pipeline) | |
 | Published latency / throughput / load numbers | ❌ never | ❌ (shared runners are noisy) | ✅ |
 | k6 load, 30-min soak, heavy chaos, large pipeline runs | ❌ | | ✅ |
 
