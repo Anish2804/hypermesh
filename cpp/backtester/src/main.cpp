@@ -10,6 +10,7 @@
 #include <exception>
 #include <map>
 #include <memory>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -131,80 +132,95 @@ void write(const std::string& path, std::span<const Event> events, const Report&
   if (std::fflush(out) != 0) throw std::runtime_error("can't write " + path);
 }
 
-int main_(std::vector<std::string> args) {
-  if (args.empty()) throw std::invalid_argument("usage: hm-backtest run|fills|walk-forward ...");
-  const std::string& command = args[0];
+struct Options {
+  std::string command;
+  std::string out;  // Only for walk-forward
   Settings settings;
   unsigned threads = std::thread::hardware_concurrency();
-  std::vector<std::string> paths;
+  std::vector<std::string> logs;
+};
+
+Options parse(const std::vector<std::string>& args) {
+  if (args.empty())
+    throw std::invalid_argument("usage: hm-backtest run|fills|stats|walk-forward ...");
+  Options o;
+  o.command = args[0];
   for (std::size_t i = 1; i < args.size(); ++i) {
     if (args[i] == "--set" && i + 1 < args.size()) {
-      set(settings, args[++i]);
+      set(o.settings, args[++i]);
     } else if (args[i] == "--threads" && i + 1 < args.size()) {
-      threads = static_cast<unsigned>(std::stoul(args[++i]));
+      o.threads = static_cast<unsigned>(std::stoul(args[++i]));
     } else {
-      paths.push_back(args[i]);
+      o.logs.push_back(args[i]);
     }
   }
-  std::string out;
-  if (command == "walk-forward" && !paths.empty()) {
-    out = paths.front();
-    paths.erase(paths.begin());
+  if (o.command == "walk-forward" && !o.logs.empty()) {
+    o.out = o.logs.front();
+    o.logs.erase(o.logs.begin());
   }
-  std::vector<Event> events;
-  for (const std::string& path : paths) read_log(path, events);
-  if (events.empty()) throw std::invalid_argument("no events");
+  return o;
+}
 
-  if (command == "walk-forward") {
-    const std::int64_t start = events.front().ts / kDay * kDay;
-    const Window all{start, (events.back().ts / kDay + 1) * kDay};
-    // Enough to hold the largest position in ETH and in USDC on both venues.
-    std::int64_t price = 0;
-    for (const Event& e : events) {
-      if (e.kind == Kind::trade) {
-        price = e.price;
-        break;
-      }
-    }
-    const std::int64_t capital = 4 * value(price, settings.max_position);
-    const auto begun = std::chrono::steady_clock::now();
-    const Report report =
-        walk_forward(events, settings, folds(all, 7 * kDay, 2 * kDay), capital, threads);
-    const std::chrono::duration<double> took = std::chrono::steady_clock::now() - begun;
-    write(out, events, report, settings, capital);
-    std::printf("%016" PRIx64 "\n", report.hash);
-    std::fprintf(stderr, "%zu folds in %.1f s on %u threads\n", report.folds.size(), took.count(),
-                 threads);
-    return 0;
+void walk(const Options& o, std::span<const Event> events) {
+  const Window all{events.front().ts / kDay * kDay, (events.back().ts / kDay + 1) * kDay};
+  // Enough to hold the largest position in ETH and in USDC on both venues.
+  const auto first = std::ranges::find(events, Kind::trade, &Event::kind);
+  if (first == events.end()) throw std::invalid_argument("no trades");
+  const std::int64_t capital = 4 * value(first->price, o.settings.max_position);
+  const auto begun = std::chrono::steady_clock::now();
+  const Report report =
+      walk_forward(events, o.settings, folds(all, 7 * kDay, 2 * kDay), capital, o.threads);
+  const std::chrono::duration<double> took = std::chrono::steady_clock::now() - begun;
+  write(o.out, events, report, o.settings, capital);
+  std::printf("%016" PRIx64 "\n", report.hash);
+  std::fprintf(stderr, "%zu folds in %.1f s on %u threads\n", report.folds.size(), took.count(),
+               o.threads);
+}
+
+void print_stats(const Result& r, const Settings& settings) {
+  const Stats x = statistics(track(r), 100'000 * kUnit, settings.max_position);
+  for (const double v :
+       {x.profit, x.sharpe, x.sortino, x.calmar, x.max_drawdown, x.hit_rate, x.profit_factor,
+        x.turnover, x.exposure, x.var99, x.cvar99, x.skew, x.kurtosis}) {
+    std::printf("%.17g\n", v);
   }
-  if (command != "run" && command != "fills" && command != "stats")
-    throw std::invalid_argument("unknown command " + command);
-  const Result r = run(events, settings, events.front().ts, events.back().ts + 1);
-  if (command == "stats") {
-    const Stats x = statistics(track(r), 100'000 * kUnit, settings.max_position);
-    for (const double v :
-         {x.profit, x.sharpe, x.sortino, x.calmar, x.max_drawdown, x.hit_rate, x.profit_factor,
-          x.turnover, x.exposure, x.var99, x.cvar99, x.skew, x.kurtosis}) {
-      std::printf("%.17g\n", v);
-    }
-    return 0;
+}
+
+void print_fills(const Result& r) {
+  for (const Fill& f : r.fills) {
+    std::printf("%" PRId64 " %d %d %" PRId64 " %" PRId64 " %" PRId64 " %" PRId64 "\n", f.ts,
+                static_cast<int>(f.kind), f.dir, f.price, f.qty, f.cost, f.cash);
   }
-  if (command == "fills") {
-    for (const Fill& f : r.fills) {
-      std::printf("%" PRId64 " %d %d %" PRId64 " %" PRId64 " %" PRId64 " %" PRId64 "\n", f.ts,
-                  static_cast<int>(f.kind), f.dir, f.price, f.qty, f.cost, f.cash);
-    }
+}
+
+void main_(const std::vector<std::string>& args) {
+  const Options o = parse(args);
+  std::vector<Event> events;
+  for (const std::string& path : o.logs) read_log(path, events);
+  if (events.empty()) throw std::invalid_argument("no events");
+  if (o.command == "walk-forward") {
+    walk(o, events);
+    return;
   }
+  if (o.command != "run" && o.command != "fills" && o.command != "stats") {
+    throw std::invalid_argument("unknown command " + o.command);
+  }
+  const Result r = run(events, o.settings, events.front().ts, events.back().ts + 1);
+  if (o.command == "stats") {
+    print_stats(r, o.settings);
+    return;
+  }
+  if (o.command == "fills") print_fills(r);
   std::printf("%016" PRIx64 " profit %" PRId64 " fills %zu samples %zu halt %d\n", r.hash, r.profit,
               r.fills.size(), r.samples.size(), static_cast<int>(r.halt));
-  return 0;
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
   try {
-    return main_({argv + 1, argv + argc});
+    main_({argv + 1, argv + argc});
+    return 0;
   } catch (const std::exception& error) {
     std::fprintf(stderr, "error: %s\n", error.what());
     return 1;
