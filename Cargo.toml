@@ -22,7 +22,6 @@ publish = false
 [workspace.dependencies]
 hm-evm-sim = { path = "crates/hm-evm-sim" }
 hm-executor = { path = "crates/hm-executor" }
-hm-searcher = { path = "crates/hm-searcher" }
 hm-ingest = { path = "crates/hm-ingest" }
 hm-risk = { path = "crates/hm-risk" }
 hm-normalizer = { path = "crates/hm-normalizer" }
@@ -38,6 +37,7 @@ hm-solver = { path = "crates/hm-solver" }
 alloy = { version = "=2.8.0", default-features = false, features = ["std"] }
 axum = "=0.8.9"
 clap = { version = "4", features = ["derive", "env"] }
+dhat = "0.3.3"
 futures = "0.3"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 serde = { version = "1", features = ["derive"] }

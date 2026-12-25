@@ -135,6 +135,11 @@ e2e: ## Cross-chain E2E on local chains, DEST=solana (default) or sui
 	@if [ "$(DEST)" = sui ]; then cd contracts/sui && sui move build; fi
 	./scripts/e2e.sh $(DEST)
 
+searcher: up-pipeline ## Searcher on recorded mainnet state with reorgs, audited against the chain (SIMULATED)
+	cargo build $(if $(filter release,$(HM_PROFILE)),--release) -p hm-indexer -p hm-consumers -p hm-searcher
+	forge build --root contracts/evm
+	./scripts/searcher.sh
+
 pipeline: up-pipeline ## Pipeline run with reorgs and crashes, audited against a local chain (HM_PROFILE=release for load)
 	cargo build $(if $(filter release,$(HM_PROFILE)),--release) -p hm-indexer -p hm-consumers -p hm-pipeline-e2e
 	forge build --root contracts/evm

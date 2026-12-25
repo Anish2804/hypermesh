@@ -146,17 +146,35 @@ SIMULATED · INDUCED STATE.
 
 ---
 
+## ADR-0027: Searcher design (Phase 7)
+**Status:** Accepted (2026-12-25)
+1. **Act on finished blocks, not on the mempool.** ADR-0002 allows only gaps that already exist. Without pending
+   transactions there is nothing to front-run by mistake. It also closes A8: no pending stream is needed.
+2. **Bundles that can't hold a foreign transaction.** Stricter than ADR-0002, which would allow a backrun in one bundle. The
+   check recovers the signers from the raw bytes, so it doesn't depend on the strategy being right.
+3. **Own pool math, revm as the judge.** The math is fast enough to try many sizes; revm runs the real contracts. If they
+   differ by one unit, nothing is sent.
+4. **All ticks of a pool in memory.** A partial view would need a rule for leaving it. The five pools have about 3,000 ticks.
+5. **Logs by block hash after each header,** instead of a log subscription, whose order relative to headers isn't guaranteed.
+   Costs one request per block.
+6. **No ring buffer.** Everything runs in one task per block, so there is no second thread to hand data to. LL-6 has nothing
+   to measure until a feed with a higher rate exists (exchange data).
+7. **Recorded state instead of a live fork in CI.** Free archive nodes drop requests. `scripts/record-searcher.py` makes the
+   recording from mainnet.
+8. **revm crates and the math are optimized in debug builds,** because the differential tests execute millions of EVM instructions.
+9. **A1 and A2 stay unproven:** the Flashbots Sepolia relay didn't answer (connection failed, 2026-12-25) and Jito was not tried.
+
 ## Open assumptions (verify at the phase noted)
 | # | Assumption | Verify in | Fallback |
 |---|---|---|---|
-| A1 | Flashbots Sepolia relay (`relay-sepolia.flashbots.net`) accepts signed `eth_sendBundle`; a forum report shows signature errors | 7 | local `eth_callBundle` simulation + documented gap |
-| A2 | Jito block engine exists on testnet, not devnet | 7 | bundle format implemented + unit-tested; live only on testnet |
+| A1 | Flashbots Sepolia relay (`relay-sepolia.flashbots.net`) accepts signed `eth_sendBundle`; a forum report shows signature errors | 7: no answer on 2026-12-25 | local `eth_callBundle` simulation + documented gap |
+| A2 | Jito block engine exists on testnet, not devnet | not tried (ADR-0027) | bundle format implemented + unit-tested; live only on testnet |
 | A3 | Trident 0.12.0 supports Anchor 1.2.x | 2 | cargo-fuzz harness over LiteSVM |
 | A4 | Move Prover is no longer bundled with the Sui CLI; the external sui-prover is the current path | 3 | publish which specs run; Move unit/property tests for the rest |
 | A5 | Orca Whirlpool (or another CLMM) is usable on devnet / clonable to localnet | 2/5 | localnet with cloned mainnet accounts |
 | A6 | DeepBook v3 (or another DEX) available on Sui testnet | 3 | our own orderbook module as the venue |
 | A7 | Uniswap v4 PoolManager deployment on Sepolia | 5 | fork tests against the mainnet PoolManager |
-| A8 | Free public RPC offers no reliable mainnet pending-tx stream | 6/7 | fork mempool + any public WS that allows it; documented |
+| A8 | Free public RPC offers no reliable mainnet pending-tx stream | not needed (ADR-0027) | fork mempool + any public WS that allows it; documented |
 | A9 | Schema registry choice (Karapace vs Confluent Schema Registry; licence trade-off) | 6 | resolved: Karapace, ADR-0026 |
 
 ---

@@ -27,7 +27,7 @@ origin chain; external RPC / CEX feeds ↔ ingest; Kafka ↔ sinks; API ↔ brow
 | T13 | Reorg-driven double processing | Tampering | Indexer / sinks | Linked blocks, rollback messages, position stored with the data | ✅ `hm-pipeline-e2e`: reorgs up to 40 blocks with crashes, audited against the chain | 6 |
 | T14 | Kafka poison messages | DoS | Consumers | Schema and content checks shared by all readers, `dead_letters`, gap alarm and `--rewind-to` | ✅ `hm-pipeline-e2e`: bad and lost messages | 6 |
 | T15 | RPC / node failure or lying RPC | DoS, Tampering | Ingest, attesters | Multiple endpoints, finality checks, health gating | chaos tests | 4, 11 |
-| T16 | Searcher key compromise | Info disclosure | Executor | Fork/test funds only; chain-id allowlist (ADR-0001); keys only in .env | unit test for allowlist | 7 |
+| T16 | Searcher key compromise | Info disclosure | Executor | Fork/test funds only; chain-id allowlist (ADR-0001); keys only in .env; the router pays its owner and has no arbitrary calls | `hm-executor` tests for the allowlist and foreign transactions | 7 |
 | T17 | ML data poisoning / drift | Tampering | ML | Input validation, drift monitor, fallback to baseline | drift alert test | 9 |
 | T18 | Backtest overfitting / look-ahead | Repudiation | Backtester | Walk-forward, no-look-ahead tests, deflated Sharpe | tests | 8 |
 | T19 | Secret leakage via repo or logs | Info disclosure | All | gitleaks in CI, `.gitignore`, structured logging without secrets | security.yml | 0 |

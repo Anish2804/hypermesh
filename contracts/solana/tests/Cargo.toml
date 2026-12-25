@@ -28,3 +28,7 @@ k256 = { version = "=0.13.4", features = ["ecdsa"] }
 [dev-dependencies]
 intent_escrow_pinocchio = { path = "../pinocchio/intent_escrow_pinocchio" }
 proptest.workspace = true
+hm-svm-sim = { path = "../../../crates/hm-svm-sim" }
+serde_json = "1"
+base64 = "0.22"
+solana-account = "4"

@@ -2,9 +2,9 @@ name: solana-ci
 on:
   push:
     branches: [main]
-    paths: ["contracts/solana/**", ".github/workflows/solana-ci.yml"]
+    paths: ["contracts/solana/**", "crates/hm-svm-sim/**", ".github/workflows/solana-ci.yml"]
   pull_request:
-    paths: ["contracts/solana/**", ".github/workflows/solana-ci.yml"]
+    paths: ["contracts/solana/**", "crates/hm-svm-sim/**", ".github/workflows/solana-ci.yml"]
   schedule: [{ cron: "37 2 * * *" }] # nightly deep fuzz campaign (ADR-0012)
   workflow_dispatch:
 permissions: { contents: read }

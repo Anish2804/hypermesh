@@ -1,6 +1,7 @@
 name: e2e
 # stack-smoke: a fresh checkout brings the lite stack up healthy (Phase 0 gate).
 # pipeline: reorgs, crashes, bad and lost messages, audited against the chain (Phase 6 gate).
+# searcher (in the pipeline job): arbitrage on recorded mainnet state with reorgs (Phase 7 gate).
 # settlement: cross-chain intents on local chains with injected faults and attacks (Phase 4 gate).
 on:
   push:
@@ -46,10 +47,18 @@ jobs:
         run: |
           make up-pipeline > stack.log 2>&1 & stack=$!
           forge build --root contracts/evm
-          cargo build --release --locked -p hm-indexer -p hm-consumers -p hm-pipeline-e2e
+          cargo build --release --locked -p hm-indexer -p hm-consumers -p hm-pipeline-e2e -p hm-searcher
           wait "$stack" || { cat stack.log; exit 1; }
       - name: Reorgs of depth 1 to 40, three times each, with crashes
         run: scripts/pipeline.sh --depth 40 --repeat 3 --latency-blocks 300 --load-events 2000000
+      - name: Searcher on recorded mainnet state (SIMULATED)
+        run: scripts/searcher.sh
+      - name: Hot path latency (shared runner, not published)
+        run: cargo bench --locked -p hm-strategies --bench hot_path | tee .local/searcher/hot-path.json
+      - if: always()
+        run: |
+          { echo '```json'; cat .local/searcher/*.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 40 .local/searcher/*.log
       - if: always()
         run: |
           { echo '```json'; cat .local/pipeline/report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

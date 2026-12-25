@@ -1667,12 +1667,16 @@ name = "hm-solana-tests"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
+ "base64 0.22.1",
+ "hm-svm-sim",
  "intent_escrow",
  "intent_escrow_pinocchio",
  "intent_filler",
  "k256 0.13.4",
  "litesvm",
  "proptest",
+ "serde_json",
+ "solana-account",
  "solana-clock 3.2.1",
  "solana-instruction 3.5.1",
  "solana-instruction-error",
@@ -1686,6 +1690,10 @@ dependencies = [
  "solver_registry",
  "spl-token-interface",
 ]
+
+[[package]]
+name = "hm-svm-sim"
+version = "0.0.0"
 
 [[package]]
 name = "hmac"

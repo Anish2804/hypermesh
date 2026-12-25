@@ -7,7 +7,7 @@
 - `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
 - Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
 
-Last updated: 2026-12-25 (Phase 6).
+Last updated: 2026-12-25 (Phase 7).
 
 <!-- scorecard:table:start -->
 | ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
@@ -31,10 +31,10 @@ Last updated: 2026-12-25 (Phase 6).
 | XC-5 | Cross-chain | Refund correctness | 100% | 120 / 120 refunds correct, 96 of them with the solver bond paid to the user (local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
 | XC-6 | Cross-chain | Lost / double-settled intents in failure drills | 0 | 0 lost, 0 double-settled over 400 intents; every payout and origin balance checked (local chains) | CI | 2026-12-24 | [e2e run 51628566513](https://github.com/Anish2804/hypermesh/actions/runs/51628566513) | measured |
 | DEFI-1 | DeFi | Arbitrage and liquidation on mainnet state, profit or revert | executes, reverts without profit | 5 / 5 tests on recorded state of block 26,564,000 (SIMULATED): 2 liquidations of a real position, 2 arbitrages after an induced price gap, 1 healthy position rejected | CI | 2026-12-24 | [evm-ci run 51644090129](https://github.com/Anish2804/hypermesh/actions/runs/51644090129) (fork job) | measured |
-| LL-1 | Engine | Normalizer throughput per core (compact msgs) | ≥ 500k msg/s | – | – | – | – | not yet measured |
-| LL-2 | Engine | Tick-to-normalized latency p50/p99/p99.9 | measured | – | – | – | – | not yet measured |
-| LL-3 | Engine | Tick-to-decision p99 (single-pool arb check) | < 1 ms | – | – | – | – | not yet measured |
-| LL-4 | Engine | Opportunity→simulated bundle p50/p95; sims/s/core | measured | – | – | – | – | not yet measured |
+| LL-1 | Engine | Normalizer throughput per core (compact msgs) | ≥ 500k msg/s | 1.33M msg/s, one core (5 runs: 1.11M to 1.61M; raw JSON logs of real blocks) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 7 | measured |
+| LL-2 | Engine | Tick-to-normalized latency p50/p99/p99.9 | measured | p50 0.86 µs, p99 2.4 µs, p99.9 8.3 µs (median of 5 runs, 37,518 samples each, in memory) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 7 | measured |
+| LL-3 | Engine | Tick-to-decision p99 (single-pool arb check) | < 1 ms | p99 0.43 ms, p50 42 µs (median of 5 runs, worst p99 0.52 ms; 5 pools, all pairs with the changed pool) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 7 | measured |
+| LL-4 | Engine | Opportunity→simulated bundle p50/p95; sims/s/core | measured | block header → simulated p50 10.1 ms, p95 14.5 ms, of which decision 0.7 / 1.1 ms (local node; sims/s not measured) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 7 | measured |
 | LL-5 | Engine | Hot-path heap allocations after warmup | 0 | – | – | – | – | not yet measured |
 | LL-6 | Engine | Ring-buffer stress message loss | 0 or counted policy | – | – | – | – | not yet measured |
 | LL-7 | Engine | Differential pool-math cases matching on-chain (v2/v3) | ≥ 10,000, exact | – | – | – | – | not yet measured |

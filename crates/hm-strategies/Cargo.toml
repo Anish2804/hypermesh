@@ -17,4 +17,12 @@ hm-evm-sim.workspace = true
 hm-normalizer.workspace = true
 
 [dev-dependencies]
+dhat.workspace = true
 serde_json.workspace = true
+
+[[test]]
+name = "allocations"
+
+[[bench]]
+name = "hot_path"
+harness = false

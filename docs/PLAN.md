@@ -57,11 +57,13 @@ Rust indexer → Kafka (KRaft + schema registry) → TimescaleDB / Redis sinks, 
 - **Result:** gate met (`hm-pipeline-e2e`, docs/SCORECARD.md DP-1..7; docs/specs/pipeline.md). The three testnets are indexed
   and match the recorded testnet run.
 
-## Phase 7: Searcher `[ ]` (SECOND MAJOR MILESTONE, MVP CUT 2)
+## Phase 7: Searcher `[x]` (SECOND MAJOR MILESTONE, MVP CUT 2)
 Normalizer, revm + SVM simulation, strategies (allowed set only), bundle builder, fork/testnet executor, risk.
 - **Gate:** real cross-DEX opportunity detected from fork state, revm-validated, executed on the fork;
   the same event flows Kafka → TimescaleDB reorg-safely; hot-path latency measured with documented
   method; differential pool-math tests ≥ 10k cases; zero hot-path allocations after warmup.
+- **Result:** docs/specs/searcher.md. A real gap of $220 left by mainnet block 26,564,083 was found, confirmed in revm and taken
+  on recorded state. Not done: liquidations in the searcher, private relays, a Sepolia run.
 
 ## Phase 8: C++ backtester, quant analytics, paper engine `[ ]`
 - **Gate:** determinism (identical hash ≥ 10 runs); no-look-ahead tests; Python cross-check within

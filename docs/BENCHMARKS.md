@@ -18,9 +18,8 @@ is excluded. Missed targets are published with the real number and an explanatio
 ## Suites (added per phase)
 | Suite | Phase | Command | Status |
 |---|---|---|---|
-| Normalizer throughput / latency | 7 | `make bench` → `benchmarks/normalizer` | not implemented |
-| Tick-to-decision hot path | 7 | `benchmarks/hotpath` | not implemented |
-| revm simulation throughput | 7 | `benchmarks/evm-sim` | not implemented |
+| Normalizer and log-to-decision hot path | 7 | `make bench` → `benchmarks/hotpath` | implemented |
+| Searcher, block to trade | 7 | `HM_PROFILE=release make searcher` | implemented |
 | Kafka end-to-end | 6 | `HM_PROFILE=release make pipeline` | implemented |
 | Backtester replay | 8 | `benchmarks/backtester` | not implemented |
 | k6 API load | 11 | `benchmarks/k6` | not implemented |
@@ -98,3 +97,24 @@ TimescaleDB and the chain on one 8 GB laptop (WSL2).
 - **On the CI runner** (shared, 2M events, also not published): 61k events/s, block → TimescaleDB p95 32 ms, → Redis p95 27 ms.
 - **One run each,** not the five the methodology asks for, so treat these as an order of magnitude.
 
+### Phase 7: searcher (dev laptop, 2026-12-25, not published)
+Machine: i5-1135G7, 4 vCPU, WSL2, no core pinning, other containers running.
+
+**Hot path** (`cargo bench -p hm-strategies --bench hot_path`): 1,071 raw logs of 100 mainnet blocks, already in memory, 39 counted
+passes per run after one warm-up pass, 5 runs. Network and queueing are excluded.
+| Metric | Median run | Range over 5 runs |
+|---|---|---|
+| Normalize one log | p50 0.86 µs, p99 2.4 µs, p99.9 8.3 µs | p99 2.0 to 3.6 µs |
+| Normalizer throughput, one core | 1.33M msg/s | 1.11M to 1.61M |
+| Raw log → decision over all pairs with that pool | p50 42 µs, p99 0.43 ms, p99.9 0.72 ms | p99 0.42 to 0.52 ms |
+
+**Block to trade** (`HM_PROFILE=release scripts/searcher.sh`, 3 runs of 78 trades, middle run by p50), from the arrival of the block header:
+| Until | p50 | p95 |
+|---|---|---|
+| Market up to date (one request for logs) | 0.3 ms | 0.6 ms |
+| Best trade known | 0.7 ms | 1.1 ms |
+| Confirmed in revm | 10.1 ms | 14.5 ms |
+| Accepted by the node | 10.8 ms | 15.7 ms |
+
+Almost all of the simulation time is state read from the node, slot by slot, because every block starts with an empty cache. The
+node is on the same machine; a remote one would be far slower. Keeping the pools' state between blocks is the obvious next step.
