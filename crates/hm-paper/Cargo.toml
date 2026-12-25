@@ -1,6 +1,6 @@
 [package]
 name = "hm-paper"
-description = "Paper-trading engine: live market data, simulated fills, shared risk module."
+description = "Paper trading: the backtester's strategy on live market data, with simulated fills and hard limits."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,20 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy.workspace = true
+clap.workspace = true
+futures.workspace = true
+hm-risk.workspace = true
+hm-telemetry.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+tracing.workspace = true
+
+[[bin]]
+name = "hm-paper"
+path = "src/main.rs"

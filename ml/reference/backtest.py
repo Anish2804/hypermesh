@@ -13,6 +13,7 @@ from pathlib import Path
 
 SECOND = 10**9
 SLOT, OFFSET = 12 * SECOND, 11 * SECOND
+MAX_IMPACT = 20_000
 UNIT, MILLION = 10**8, 10**6
 TRADE, POOL, GAS = 1, 4, 5
 RECORD = struct.Struct("<qqqqQBBHI")
@@ -52,7 +53,9 @@ class Series:
 class Data:
     start: int
     end: int
-    series: dict[int, Series] = field(default_factory=lambda: {k: Series() for k in (TRADE, POOL, GAS)})
+    series: dict[int, Series] = field(
+        default_factory=lambda: {k: Series() for k in (TRADE, POOL, GAS)}
+    )
 
 
 def read(paths: list[Path]) -> Data:
@@ -101,14 +104,16 @@ class Result:
 
 def execute(pool: tuple[int, int], sign: int, qty: int, fee: int) -> int:
     price, depth = pool
-    if depth <= 0 or (impact := qty * 50 // depth) > 20_000:
+    if depth <= 0 or (impact := qty * 50 // depth) > MAX_IMPACT:
         return 0
     moved = price - sign * ppm(price, impact)
     return moved - sign * ppm(moved, fee)
 
 
-def run(data: Data, s: Settings) -> Result:
-    known = lambda kind, time: data.series[kind].before(time)  # noqa: E731
+def run(data: Data, s: Settings) -> Result:  # noqa: PLR0912, PLR0915 (reads like the spec, in one piece)
+    def known(kind: int, time: int) -> tuple[int, int] | None:
+        return data.series[kind].before(time)
+
     fills: list[Fill] = []
     samples: list[tuple[int, int, int]] = []
     trades: list[int] = []
@@ -201,10 +206,12 @@ def main(args: list[str]) -> None:
     pairs = [a.split("=") for a in args if "=" in a]
     if unknown := [n for n, _ in pairs if n not in names]:
         raise SystemExit(f"unknown settings {unknown}")
-    result = run(read([Path(a) for a in args if "=" not in a]), Settings(**{n: int(v) for n, v in pairs}))
+    settings = Settings(**{n: int(v) for n, v in pairs})
+    result = run(read([Path(a) for a in args if "=" not in a]), settings)
     for fill in result.fills:
         print(*fill)
-    print("profit", result.profit, "fills", len(result.fills), "samples", len(result.samples), "halt", result.halt)
+    counts = f"fills {len(result.fills)} samples {len(result.samples)} halt {result.halt}"
+    print(f"profit {result.profit} {counts}")
 
 
 if __name__ == "__main__":

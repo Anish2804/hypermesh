@@ -2,9 +2,9 @@ name: cpp-ci
 on:
   push:
     branches: [main]
-    paths: ["cpp/**", ".github/workflows/cpp-ci.yml"]
+    paths: ["cpp/**", "crates/hm-paper/**", "crates/hm-risk/**", "ml/reference/**", "benchmarks/market/**", "scripts/backtest.sh", "scripts/record-history.py", ".github/workflows/cpp-ci.yml"]
   pull_request:
-    paths: ["cpp/**", ".github/workflows/cpp-ci.yml"]
+    paths: ["cpp/**", "crates/hm-paper/**", "crates/hm-risk/**", "ml/reference/**", "benchmarks/market/**", "scripts/backtest.sh", "scripts/record-history.py", ".github/workflows/cpp-ci.yml"]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
@@ -28,3 +28,36 @@ jobs:
       - run: cmake -S cpp -B cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Debug "-DHM_SANITIZE=${{ matrix.sanitize }}"
       - run: cmake --build cpp/build -j 4
       - run: ctest --test-dir cpp/build --output-on-failure
+
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install cmake==4.5.1 && pipx install ninja==1.13.2 && pipx install gcovr==8.4
+      # Atomic counters: the sweep runs on several threads.
+      - run: cmake -S cpp -B cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DHM_BUILD_BENCH=OFF "-DCMAKE_CXX_FLAGS=--coverage -fprofile-update=atomic"
+      - run: cmake --build cpp/build -j 4 --target hm_backtester_tests && cpp/build/backtester/hm_backtester_tests
+      - run: gcovr -r cpp --object-directory cpp/build -f 'cpp/backtester/include/' cpp/build --fail-under-line 85 | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: pipx install clang-tidy==23.1.6 && clang-tidy -p cpp/build cpp/backtester/src/main.cpp
+
+  # Determinism, cross-checks with Rust and Python, and the limits of the paper engine, on 21 days of real data.
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { HM_SKIP_PREFLIGHT: "1" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install cmake==4.5.1 && pipx install ninja==1.13.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: true, working-directory: ml }
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/cache@v6
+        with:
+          path: .local/market/raw
+          key: binance-${{ hashFiles('benchmarks/market/trades.sha256') }}
+      - run: docker compose up -d --wait timescaledb
+      - run: scripts/backtest.sh | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # with pipefail
+      - name: Replay speed (shared runner, not published)
+        run: HM_LOGS="$(echo .local/market/2026-*.hmev)" cpp/build-release/backtester/hm_backtester_bench --benchmark_repetitions=5 --benchmark_report_aggregates_only=true

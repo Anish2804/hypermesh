@@ -65,9 +65,11 @@ Normalizer, revm + SVM simulation, strategies (allowed set only), bundle builder
 - **Result:** docs/specs/searcher.md. A real gap of $220 left by mainnet block 26,564,083 was found, confirmed in revm and taken
   on recorded state. Not done: liquidations in the searcher, private relays, a Sepolia run.
 
-## Phase 8: C++ backtester, quant analytics, paper engine `[ ]`
+## Phase 8: C++ backtester, quant analytics, paper engine `[x]`
 - **Gate:** determinism (identical hash ≥ 10 runs); no-look-ahead tests; Python cross-check within
   tolerance; ASan/UBSan/TSan clean; replay throughput measured; paper engine halts on risk limit.
+- **Result:** docs/specs/backtester.md, docs/research/cex-dex-arbitrage.md. C++, Rust and Python give identical fills on real data. The
+  strategy makes no trade out of sample. Not done: resting orders, reconnecting paper sessions, a second strategy.
 
 ## Phase 9: ML pipeline + serving `[ ]`
 - **Gate:** each model vs baselines on held-out future windows; leakage tests; calibration; serving

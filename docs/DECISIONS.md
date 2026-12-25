@@ -164,6 +164,21 @@ SIMULATED · INDUCED STATE.
 8. **revm crates and the math are optimized in debug builds,** because the differential tests execute millions of EVM instructions.
 9. **A1 and A2 stay unproven:** the Flashbots Sepolia relay didn't answer (connection failed, 2026-12-25) and Jito was not tried.
 
+## ADR-0028: Backtester and paper engine (Phase 8)
+**Status:** Accepted (2026-12-25)
+1. **One strategy: CEX/DEX arbitrage,** the only one the brief allows in the backtester but not in the searcher. It needs both of
+   our data sources. It loses, and the result stays as it is (docs/research/cex-dex-arbitrage.md).
+2. **Real data that costs nothing:** Binance's public trade files, checked against pinned checksums and downloaded by each user,
+   because their terms on redistribution are unclear; and swaps from free nodes, stored in the repository.
+3. **No historical order book.** It isn't free. The backtest fills at the last trade plus slippage; the paper engine takes from the
+   live book. Both paths are in all engines that need them.
+4. **The same rules three times** instead of one engine with bindings. An error would have to be made three times in the same way.
+   Exact integers make the comparison strict: one unit of difference fails CI.
+5. **The clock runs on slots, not on events.** Decisions happen at fixed times and see only earlier events, which makes
+   look-ahead testable.
+6. **Header-only C++ without dependencies,** except for tests. Parquet or Arrow would add a large build for no gain here.
+7. **Paper sessions end on any feed problem** instead of reconnecting. A strategy must not act on a price that stands still.
+
 ## Open assumptions (verify at the phase noted)
 | # | Assumption | Verify in | Fallback |
 |---|---|---|---|

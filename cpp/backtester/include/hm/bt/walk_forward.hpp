@@ -100,6 +100,14 @@ inline std::optional<std::size_t> choose(std::span<const Stats> stats) {
   return best;
 }
 
+// A run that never trades.
+inline Result idle(Window w) {
+  Result r;
+  for (std::int64_t t = w.start; t < w.end; t += kSampleSlots * kSlot)
+    r.samples.push_back({t, 0, 0});
+  return r;
+}
+
 inline Report walk_forward(std::span<const Event> events, const Settings& base,
                            std::vector<Fold> plan, std::int64_t capital, unsigned threads) {
   Report report;
@@ -123,9 +131,7 @@ inline Report walk_forward(std::span<const Event> events, const Settings& base,
     const auto tested = on(fold.test);
     for (std::size_t i = 0; i < n; ++i) trials[i].add(tested[i]);
 
-    Result flat;
-    for (std::int64_t t = fold.test.start; t < fold.test.end; t += kSampleSlots * kSlot)
-      flat.samples.push_back({t, 0, 0});
+    const Result flat = idle(fold.test);
     const Result* test = &flat;
     if (const std::size_t best = fold.chosen.value_or(n); best < n) {
       test = &tested[best];
@@ -155,15 +161,16 @@ inline Report walk_forward(std::span<const Event> events, const Settings& base,
 inline Stats with_costs(std::span<const Event> events, const Report& report, std::int64_t capital,
                         const auto& change) {
   Track track;
-  std::int64_t limit = 1;
   for (const Fold& fold : report.folds) {
-    if (!fold.chosen) continue;
+    if (!fold.chosen) {
+      track.add(idle(fold.test));
+      continue;
+    }
     Settings s = report.tried[*fold.chosen];
     change(s);
-    limit = s.max_position;
     track.add(run(events, s, fold.test.start, fold.test.end));
   }
-  return statistics(track, capital, limit);
+  return statistics(track, capital, report.tried.front().max_position);
 }
 
 }  // namespace hm::bt

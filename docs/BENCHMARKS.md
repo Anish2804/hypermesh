@@ -21,7 +21,7 @@ is excluded. Missed targets are published with the real number and an explanatio
 | Normalizer and log-to-decision hot path | 7 | `make bench` → `benchmarks/hotpath` | implemented |
 | Searcher, block to trade | 7 | `HM_PROFILE=release make searcher` | implemented |
 | Kafka end-to-end | 6 | `HM_PROFILE=release make pipeline` | implemented |
-| Backtester replay | 8 | `benchmarks/backtester` | not implemented |
+| Backtester replay | 8 | `make backtest`, then `make bench` → `benchmarks/backtester` | implemented |
 | k6 API load | 11 | `benchmarks/k6` | not implemented |
 | Chaos | 11 | `make chaos` | not implemented |
 | Solana compute units | 2 | `make test-solana` (`cu::compute_unit_table`) | implemented |
@@ -118,3 +118,20 @@ passes per run after one warm-up pass, 5 runs. Network and queueing are excluded
 
 Almost all of the simulation time is state read from the node, slot by slot, because every block starts with an empty cache. The
 node is on the same machine; a remote one would be far slower. Keeping the pools' state between blocks is the obvious next step.
+
+### Phase 8: backtester (dev laptop, 2026-12-25, not published)
+Machine as in Phase 7. Logs are in memory; reading files is excluded. Google Benchmark, 5 repetitions, median (range).
+| What | Events/s |
+|---|---|
+| One run, 21 days, 8,569,272 events | 262M (228M to 265M) |
+| One run, 2 minutes of live data, 15,417 events, mostly order book changes | 19M (coefficient of variation 8%) |
+| Sweep of 60 settings, 1 thread | 246M (203M to 256M) |
+| Sweep, 2 threads | 354M (328M to 406M), 1.4 times one thread |
+| Sweep, 4 threads | 593M (445M to 600M), 2.4 times one thread |
+
+The first number is far above the target of 1M because almost every event is a trade that only replaces the last price. The
+second is closer to what an order book strategy would see. The laptop has 4 cores with 8 threads, of which WSL gets 4, so the sweep
+can't scale fully.
+
+**Paper engine, live** (2 minutes, 10 blocks): the state of a block arrived 2.4 s (median) and 3.7 s (p95) after the block's time. The
+backtest assumes 4 s.

@@ -177,9 +177,18 @@ int main_(std::vector<std::string> args) {
                  threads);
     return 0;
   }
-  if (command != "run" && command != "fills")
+  if (command != "run" && command != "fills" && command != "stats")
     throw std::invalid_argument("unknown command " + command);
   const Result r = run(events, settings, events.front().ts, events.back().ts + 1);
+  if (command == "stats") {
+    const Stats x = statistics(track(r), 100'000 * kUnit, settings.max_position);
+    for (const double v :
+         {x.profit, x.sharpe, x.sortino, x.calmar, x.max_drawdown, x.hit_rate, x.profit_factor,
+          x.turnover, x.exposure, x.var99, x.cvar99, x.skew, x.kurtosis}) {
+      std::printf("%.17g\n", v);
+    }
+    return 0;
+  }
   if (command == "fills") {
     for (const Fill& f : r.fills) {
       std::printf("%" PRId64 " %d %d %" PRId64 " %" PRId64 " %" PRId64 " %" PRId64 "\n", f.ts,

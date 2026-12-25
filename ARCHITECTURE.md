@@ -41,8 +41,8 @@ flowchart LR
 | Relayer, attesters, solver | crates/hm-relayer, hm-attester, hm-solver | 4 | planned |
 | DeFi modules (v4 hooks, FlashArbRouter, LiquidationVault) | contracts/evm/src/{amm,flash,liquidation} | 5 | planned |
 | Indexer, Kafka, sinks | pipeline/ | 6 | built (docs/specs/pipeline.md) |
-| Searcher hot path | crates/hm-{ingest,normalizer,evm-sim,svm-sim,strategies,risk,executor} | 7 | planned |
-| Backtester and paper engine | cpp/backtester, crates/hm-paper | 8 | planned |
+| Searcher hot path | crates/hm-{ingest,normalizer,evm-sim,svm-sim,strategies,risk,executor} | 7 | built (docs/specs/searcher.md) |
+| Backtester and paper engine | cpp/backtester, crates/hm-paper, ml/reference | 8 | built (docs/specs/backtester.md) |
 | ML training and serving | ml/ | 9 | planned |
 | API and console | services/api, apps/web | 10 | planned |
 

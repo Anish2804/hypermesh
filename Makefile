@@ -100,6 +100,13 @@ test-solana: build-solana ## Solana LiteSVM tests (64 stateful-fuzz cases locall
 	@$(PREFLIGHT) "cargo test (solana)"
 	cd contracts/solana && cargo test -p hm-solana-tests
 
+backtest: ## Backtest on 21 days of real data with every cross-check (BACKTEST; ~2 min)
+	./scripts/backtest.sh
+
+paper: ## Paper trading on live data for 5 minutes, simulated fills only (PAPER)
+	cargo build --release -p hm-paper
+	./target/release/hm-paper live --minutes 5
+
 test-cpp: ## C++ backtester tests
 	@$(PREFLIGHT) "cmake build"
 	cmake -S cpp -B cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Debug

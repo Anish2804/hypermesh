@@ -24,7 +24,7 @@ packages = ["src/hypermesh_ml"]
 [tool.ruff]
 line-length = 100
 target-version = "py313"
-src = ["src", "tests"]
+src = ["src", "tests", "."]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF", "PL", "PT", "DTZ"]
@@ -36,7 +36,7 @@ ignore = ["S101"]  # asserts are fine in tests
 [tool.mypy]
 strict = true
 python_version = "3.13"
-files = ["src", "tests"]
+files = ["src", "tests", "reference"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

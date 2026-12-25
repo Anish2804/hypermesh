@@ -7,7 +7,7 @@
 - `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
 - Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
 
-Last updated: 2026-12-25 (Phase 7).
+Last updated: 2026-12-25 (Phase 8).
 
 <!-- scorecard:table:start -->
 | ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
@@ -39,7 +39,7 @@ Last updated: 2026-12-25 (Phase 7).
 | LL-6 | Engine | Ring-buffer stress message loss | 0 or counted policy | – | – | – | no ring buffer in the design, ADR-0027 | n/a yet |
 | LL-7 | Engine | Differential pool-math cases matching on-chain (v2/v3) | ≥ 10,000, exact | ≥ 10,000 v2 quotes and ≥ 10,800 v3 swaps (4 fee tiers) compared with mainnet pool bytecode in revm, 0 differences; the tests enforce these minimums | CI | 2026-12-25 | [rust-ci run 51813163608](https://github.com/Anish2804/hypermesh/actions/runs/51813163608), `hm-evm-sim` test `differential` | measured |
 | LL-8 | Engine | Detector precision/recall vs brute-force oracle | measured | 0 invented, 0 missed; 747 opportunities in 962 states of 5 pools (recorded mainnet blocks, before gas, most states mid-block) | CI | 2026-12-25 | [rust-ci run 51813163608](https://github.com/Anish2804/hypermesh/actions/runs/51813163608), `hm-strategies` test `replay` | measured |
-| BT-1 | Backtester | Replay throughput, single thread | ≥ 1M events/s | – | – | – | – | not yet measured |
+| BT-1 | Backtester | Replay throughput, single thread | ≥ 1M events/s | 262M events/s on 21 days of trades and swaps (most only change a price); 19M events/s on live data with order book changes | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 8 | measured |
 | BT-2 | Backtester | Determinism: identical hash across runs | ≥ 10 runs | – | – | – | – | not yet measured |
 | BT-3 | Backtester | C++ vs Python reference match | within tolerance | – | – | – | – | not yet measured |
 | BT-4 | Backtester | Sanitizers (ASan/UBSan/TSan) | clean | – | – | – | – | not yet measured |
