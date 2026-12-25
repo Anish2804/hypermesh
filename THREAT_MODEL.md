@@ -29,7 +29,7 @@ origin chain; external RPC / CEX feeds ↔ ingest; Kafka ↔ sinks; API ↔ brow
 | T15 | RPC / node failure or lying RPC | DoS, Tampering | Ingest, attesters | Multiple endpoints, finality checks, health gating | chaos tests | 4, 11 |
 | T16 | Searcher key compromise | Info disclosure | Executor | Fork/test funds only; chain-id allowlist (ADR-0001); keys only in .env; the router pays its owner and has no arbitrary calls | `hm-executor` tests for the allowlist and foreign transactions | 7 |
 | T17 | ML data poisoning / drift | Tampering | ML | Input validation, drift monitor, fallback to baseline | drift alert test | 9 |
-| T18 | Backtest overfitting / look-ahead | Repudiation | Backtester | Walk-forward, no-look-ahead tests, deflated Sharpe | tests | 8 |
+| T18 | Backtest overfitting / look-ahead | Repudiation | Backtester | Walk-forward, no-look-ahead tests, deflated Sharpe, settings fixed in git before the first test run | `NoLookAhead` tests, `scripts/backtest.sh` | 8 |
 | T19 | Secret leakage via repo or logs | Info disclosure | All | gitleaks in CI, `.gitignore`, structured logging without secrets | security.yml | 0 |
 
 Additional Phase 1 threat: **fee-on-transfer / rebasing input tokens** breaking solvency. Mitigated by the token allow-list and an exact balance-delta check (✅ `test_open_rejectsFeeOnTransferToken`).

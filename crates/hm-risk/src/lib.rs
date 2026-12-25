@@ -118,6 +118,55 @@ impl Risk {
     }
 }
 
+/// Why a [`Breaker`] stopped trading.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum Stop {
+    /// The loss limit is reached.
+    #[error("the loss limit is reached")]
+    Loss,
+    /// Too many reverted orders in a row.
+    #[error("too many reverted orders in a row")]
+    Reverts,
+}
+
+/// Stops a strategy that holds positions. Once it stops, it stays stopped.
+#[derive(Debug, Clone)]
+pub struct Breaker {
+    max_loss: i64,
+    max_reverts: i64,
+    reverts: i64,
+    stopped: Option<Stop>,
+}
+
+impl Breaker {
+    /// Limits in the units of the strategy's equity, which starts at zero.
+    pub fn new(max_loss: i64, max_reverts: i64) -> Self {
+        Self {
+            max_loss,
+            max_reverts,
+            reverts: 0,
+            stopped: None,
+        }
+    }
+
+    /// Records the end of an order.
+    pub fn record(&mut self, reverted: bool) {
+        self.reverts = if reverted { self.reverts + 1 } else { 0 };
+    }
+
+    /// Whether to stop, now or since earlier.
+    pub fn check(&mut self, equity: i64) -> Option<Stop> {
+        if self.stopped.is_none() {
+            if equity <= -self.max_loss {
+                self.stopped = Some(Stop::Loss);
+            } else if self.reverts >= self.max_reverts {
+                self.stopped = Some(Stop::Reverts);
+            }
+        }
+        self.stopped
+    }
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
@@ -194,5 +243,20 @@ mod tests {
         );
         limits.kill_file = Some(concat!(env!("CARGO_MANIFEST_DIR"), "/no-such-file").into());
         assert!(Risk::new(limits).check(&trade()).is_ok());
+    }
+
+    #[test]
+    fn breaker_stops_at_each_limit_and_stays_stopped() {
+        let mut breaker = Breaker::new(100, 2);
+        assert_eq!(breaker.check(-99), None);
+        breaker.record(true);
+        breaker.record(false);
+        breaker.record(true);
+        assert_eq!(breaker.check(0), None);
+        breaker.record(true);
+        assert_eq!(breaker.check(0), Some(Stop::Reverts));
+        breaker.record(false);
+        assert_eq!(breaker.check(1_000), Some(Stop::Reverts));
+        assert_eq!(Breaker::new(100, 2).check(-100), Some(Stop::Loss));
     }
 }

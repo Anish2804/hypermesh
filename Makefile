@@ -100,6 +100,13 @@ test-solana: build-solana ## Solana LiteSVM tests (64 stateful-fuzz cases locall
 	@$(PREFLIGHT) "cargo test (solana)"
 	cd contracts/solana && cargo test -p hm-solana-tests
 
+backtest: ## Backtest on 21 days of real data with every cross-check (BACKTEST; ~2 min)
+	./scripts/backtest.sh
+
+paper: ## Paper trading on live data for 5 minutes, simulated fills only (PAPER)
+	cargo build --release -p hm-paper
+	./target/release/hm-paper live --minutes 5
+
 test-cpp: ## C++ backtester tests
 	@$(PREFLIGHT) "cmake build"
 	cmake -S cpp -B cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -118,7 +125,7 @@ test-web: ## Web unit tests
 
 # ---------------------------------------------------------------- metrics
 DEST ?= solana
-.PHONY: scorecard secrets bench e2e pipeline chaos train backtest deploy
+.PHONY: scorecard secrets bench e2e pipeline searcher paper chaos train backtest deploy
 scorecard: ## Regenerate the README "By the numbers" table from docs/SCORECARD.md
 	python3 scripts/scorecard.py
 
@@ -145,7 +152,7 @@ pipeline: up-pipeline ## Pipeline run with reorgs and crashes, audited against a
 	forge build --root contracts/evm
 	./scripts/pipeline.sh
 
-chaos train backtest deploy: ## Implemented in later phases (see docs/PLAN.md)
+chaos train deploy: ## Implemented in later phases (see docs/PLAN.md)
 	@echo "'make $@' is not implemented yet: it arrives in the phase listed in docs/PLAN.md." >&2; exit 2
 
 .PHONY: clean

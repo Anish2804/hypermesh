@@ -3775,6 +3775,21 @@ dependencies = [
 [[package]]
 name = "hm-paper"
 version = "0.0.0"
+dependencies = [
+ "alloy",
+ "clap",
+ "futures",
+ "hm-risk",
+ "hm-telemetry",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror 2.0.24",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
+]
 
 [[package]]
 name = "hm-pipeline-e2e"

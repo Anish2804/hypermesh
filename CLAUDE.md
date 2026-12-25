@@ -26,7 +26,9 @@ Full brief: docs/PLAN.md (phases + gates). Decisions: docs/DECISIONS.md. Metrics
   (`hm-stream`, `hm-indexer`, `hm-sink`, `hm-pipeline-e2e`); spec docs/specs/pipeline.md; runbook docs/runbooks/pipeline.md; ADR-0026.
 - Phase 7 (searcher): complete, tag `phase-7-complete`. `hm-{ingest,normalizer,evm-sim,svm-sim,strategies,risk,executor,searcher}`,
   recorded mainnet data in their `fixtures`; spec docs/specs/searcher.md; ADR-0027. No liquidations, relays or Sepolia run yet.
-- Next: Phase 8 (backtester, analytics, paper engine).
+- Phase 8 (backtester, paper engine): complete, tag `phase-8-complete`. `cpp/backtester`, `crates/hm-paper`, `ml/reference`; real data in
+  `benchmarks/market`; specs docs/specs/{backtester,event-log}.md; result docs/research/cex-dex-arbitrage.md; ADR-0028.
+- Next: Phase 9 (ML pipeline and serving).
 
 ## Non-negotiable rules (summary; full text in docs/DECISIONS.md ADR-0001/0002)
 1. Mainnet is READ-ONLY. Execution only on local fork (Anvil), Sepolia, Solana localnet/devnet, Sui localnet/testnet. No real funds.
@@ -116,6 +118,10 @@ Compose project `hypermesh`, containers `hm-*`, volumes `hypermesh_hm_*`. All bo
 - `eth.drpc.org` drops a request now and then: use short timeouts and retries. It refuses `eth_getAccountInfo`. Bulk storage reads
   go through `eth_call` with a code override (`scripts/record-searcher.py`).
 - `HM_CASES=n` shortens the v3 differential test while developing, `RAYDIUM_CASES=n` the Raydium one.
+- The strategy exists three times (C++, Rust, Python) and must stay identical: change the spec first, then all three, then
+  `scripts/backtest.sh --accept`. Never tune settings on the test days (docs/research/cex-dex-arbitrage.md).
+- `rpc.mevblocker.io` serves 1,000-block log ranges, `eth.drpc.org` 1,000 blocks of fee history. Save finished parts.
+- Coverage of threaded C++ needs `-fprofile-update=atomic`, or gcov reports negative counts.
 - Anvil gives every block a new second, so instant mining runs its clock ahead of real time and of Solana and Sui.
   The harness uses instant blocks for setup only, then 1 s blocks.
 
@@ -128,6 +134,8 @@ make up-data / make up-sui        # add Kafka / Sui localnet only when a phase n
 make up-pipeline                  # only timescaledb, redis, kafka and the schema registry
 make pipeline                     # pipeline run with reorgs and crashes on its own Anvil (~2 min)
 make searcher                     # searcher on recorded mainnet state, with reorgs (~20 s)
+make backtest                     # 21 days of real data, all cross-checks (~2 min; needs `make up`)
+make paper                        # paper trading on live data for 5 minutes
 make svm-up / make svm-down       # native solana-test-validator on 18899
 make down                         # stop this project's containers (volumes kept)
 make lint / make test             # fast checks / unit tests at local depth
