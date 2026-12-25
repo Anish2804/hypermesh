@@ -12,3 +12,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy = { workspace = true, features = ["json", "network", "provider-ws", "providers", "pubsub", "rpc-types-eth", "sol-types"] }
+hm-chains.workspace = true
+hm-evm-sim.workspace = true
+hm-strategies.workspace = true
+serde_json.workspace = true

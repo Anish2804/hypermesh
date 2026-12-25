@@ -21,6 +21,10 @@ publish = false
 
 [workspace.dependencies]
 hm-evm-sim = { path = "crates/hm-evm-sim" }
+hm-executor = { path = "crates/hm-executor" }
+hm-searcher = { path = "crates/hm-searcher" }
+hm-ingest = { path = "crates/hm-ingest" }
+hm-risk = { path = "crates/hm-risk" }
 hm-normalizer = { path = "crates/hm-normalizer" }
 hm-strategies = { path = "crates/hm-strategies" }
 hm-types = { path = "crates/hm-types" }
@@ -64,7 +68,7 @@ prost = "=0.14.6"
 prost-build = "=0.14.6"
 protox = "0.10"
 rdkafka = "=0.40.0"
-revm = { version = "=43.0.3", default-features = false, features = ["std"] }
+revm = { version = "=43.0.3", default-features = false, features = ["std", "alloydb"] }
 redis = { version = "=1.8.5", features = ["connection-manager", "script", "tokio-comp"] }
 sqlx = { version = "=0.9.1", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio"] }
 

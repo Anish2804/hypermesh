@@ -1,0 +1,30 @@
+[package]
+name = "hm-searcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Finds, simulates and executes arbitrage on test networks"
+
+[lints]
+workspace = true
+
+[dependencies]
+alloy = { workspace = true, features = ["contract", "eips", "json", "network", "provider-anvil-api", "providers", "pubsub", "rpc-types-eth", "signers", "signer-local", "sol-types"] }
+clap.workspace = true
+hm-chains.workspace = true
+hm-evm-sim.workspace = true
+hm-executor.workspace = true
+hm-ingest.workspace = true
+hm-normalizer.workspace = true
+hm-risk.workspace = true
+hm-strategies.workspace = true
+hm-stream.workspace = true
+hm-telemetry.workspace = true
+serde.workspace = true
+sqlx.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["process"] }
+tracing.workspace = true

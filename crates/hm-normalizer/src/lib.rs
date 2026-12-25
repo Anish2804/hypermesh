@@ -84,18 +84,6 @@ struct RawLog<'a> {
     removed: bool,
 }
 
-#[derive(Deserialize)]
-struct Notification<'a> {
-    #[serde(borrow)]
-    params: Params<'a>,
-}
-
-#[derive(Deserialize)]
-struct Params<'a> {
-    #[serde(borrow)]
-    result: RawLog<'a>,
-}
-
 /// Up to four topics, without a heap allocation.
 #[derive(Default)]
 struct Topics<'a>([&'a str; 4]);
@@ -225,13 +213,4 @@ fn update(log: &RawLog<'_>) -> Result<Option<Update>, NormalizeError> {
 /// Reads a log object as in an `eth_getLogs` reply. `None` if it doesn't change a pool.
 pub fn from_log(message: &[u8]) -> Result<Option<Update>, NormalizeError> {
     update(&serde_json::from_slice(message)?)
-}
-
-/// Reads an `eth_subscription` notification of a `logs` subscription.
-pub fn from_notification(message: &[u8]) -> Result<Option<Update>, NormalizeError> {
-    update(
-        &serde_json::from_slice::<Notification<'_>>(message)?
-            .params
-            .result,
-    )
 }

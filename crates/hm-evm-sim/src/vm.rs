@@ -1,11 +1,14 @@
 //! Runs calls against contract state in revm.
 
+use alloy::eips::BlockId;
+use alloy::network::Ethereum;
 use alloy::primitives::{Address, Bytes, Log, U256};
+use alloy::providers::DynProvider;
 use revm::bytecode::Bytecode;
 use revm::context::{BlockEnv, CfgEnv, Context, TxEnv};
 use revm::context_interface::result::ExecutionResult;
-use revm::database::CacheDB;
-use revm::database_interface::EmptyDB;
+use revm::database::{AlloyDB, CacheDB};
+use revm::database_interface::{DatabaseRef, EmptyDB, WrapDatabaseAsync};
 use revm::primitives::hardfork::SpecId;
 use revm::state::AccountInfo;
 use revm::{ExecuteCommitEvm, ExecuteEvm, MainBuilder, MainContext};
@@ -33,8 +36,8 @@ pub struct Outcome {
 
 /// Contract state in memory and the block it is seen in.
 #[derive(Debug, Clone)]
-pub struct Vm {
-    db: CacheDB<EmptyDB>,
+pub struct Vm<D = EmptyDB> {
+    db: CacheDB<D>,
     /// Chain id. Not 1: nothing here is meant for mainnet (ADR-0001).
     pub chain_id: u64,
     /// Block number.
@@ -45,11 +48,39 @@ pub struct Vm {
     pub gas_limit: u64,
 }
 
+/// State read from a node when it is first needed.
+pub type NodeState = WrapDatabaseAsync<AlloyDB<Ethereum, DynProvider>>;
+
+impl Vm<NodeState> {
+    /// The state after `block` as `provider` has it, for calls in the block after it. Must be used
+    /// inside a multi-threaded tokio runtime.
+    pub fn at_node(
+        provider: DynProvider,
+        chain_id: u64,
+        block: BlockId,
+        number: u64,
+        timestamp: u64,
+    ) -> Result<Self, SimError> {
+        let db = WrapDatabaseAsync::new(AlloyDB::new(provider, block))
+            .ok_or_else(|| SimError("needs a multi-threaded runtime".into()))?;
+        Ok(Self::with(db, chain_id, number, timestamp))
+    }
+}
+
 impl Vm {
     /// No accounts.
     pub fn new(chain_id: u64, number: u64, timestamp: u64) -> Self {
+        Self::with(EmptyDB::default(), chain_id, number, timestamp)
+    }
+}
+
+impl<D: DatabaseRef> Vm<D>
+where
+    D::Error: std::fmt::Debug,
+{
+    fn with(state: D, chain_id: u64, number: u64, timestamp: u64) -> Self {
         Self {
-            db: CacheDB::default(),
+            db: CacheDB::new(state),
             chain_id,
             number,
             timestamp,
@@ -67,11 +98,15 @@ impl Vm {
     }
 
     /// Writes a storage slot.
-    pub fn set_storage(&mut self, address: Address, slot: U256, value: U256) {
-        match self.db.insert_account_storage(address, slot, value) {
-            Ok(()) => {}
-            Err(never) => match never {},
-        }
+    pub fn set_storage(
+        &mut self,
+        address: Address,
+        slot: U256,
+        value: U256,
+    ) -> Result<(), SimError> {
+        self.db
+            .insert_account_storage(address, slot, value)
+            .map_err(|e| SimError(format!("{e:?}")))
     }
 
     /// Calls `to` as `from`, without gas costs or nonce checks. With `commit`, later calls see the

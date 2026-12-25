@@ -12,7 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-alloy.workspace = true
+alloy = { workspace = true, features = ["eips", "network", "providers"] }
 revm.workspace = true
 thiserror.workspace = true
 

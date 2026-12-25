@@ -44,10 +44,11 @@ fn base(pool: &Value) -> (Vm, Address) {
     vm.set_account(address, code, U256::ZERO, 1);
     for token in [USDC, WETH] {
         vm.set_account(token, TOKEN, U256::ZERO, 1);
-        vm.set_storage(token, U256::ZERO, U256::ONE);
+        vm.set_storage(token, U256::ZERO, U256::ONE).unwrap();
     }
     vm.set_account(PROBE, PROBE_CODE, U256::ZERO, 1);
-    vm.set_storage(PROBE, U256::ZERO, U256::from_be_slice(address.as_slice()));
+    vm.set_storage(PROBE, U256::ZERO, U256::from_be_slice(address.as_slice()))
+        .unwrap();
     (vm, address)
 }
 
@@ -93,7 +94,7 @@ fn v2_quotes_are_the_most_the_pair_pays() {
                     (8, packed),
                     (12, U256::ONE),
                 ] {
-                    vm.set_storage(pair, U256::from(slot), value);
+                    vm.set_storage(pair, U256::from(slot), value).unwrap();
                 }
                 let (r_in, r_out) = if zero_for_one {
                     (reserve0, reserve1)
@@ -108,8 +109,8 @@ fn v2_quotes_are_the_most_the_pair_pays() {
                     } else {
                         (WETH, USDC)
                     };
-                    vm.set_storage(t_in, U256::ZERO, r_in + amount_in);
-                    vm.set_storage(t_out, U256::ZERO, r_out - out);
+                    vm.set_storage(t_in, U256::ZERO, r_in + amount_in).unwrap();
+                    vm.set_storage(t_out, U256::ZERO, r_out - out).unwrap();
                     let (out0, out1) = if zero_for_one {
                         (U256::ZERO, out)
                     } else {
@@ -228,9 +229,11 @@ fn write_pool(vm: &mut Vm, at: Address, pool: &Pool, ticks: &BTreeMap<i32, (u128
     // One observation, not locked.
     let slot0 =
         pool.sqrt_price | tick << 160 | U256::ONE << 200 | U256::ONE << 216 | U256::ONE << 240;
-    vm.set_storage(at, U256::ZERO, slot0);
-    vm.set_storage(at, uint!(4_U256), U256::from(pool.liquidity));
-    vm.set_storage(at, uint!(8_U256), U256::from(NOW) | U256::ONE << 248);
+    vm.set_storage(at, U256::ZERO, slot0).unwrap();
+    vm.set_storage(at, uint!(4_U256), U256::from(pool.liquidity))
+        .unwrap();
+    vm.set_storage(at, uint!(8_U256), U256::from(NOW) | U256::ONE << 248)
+        .unwrap();
     let mut words: BTreeMap<i32, U256> = BTreeMap::new();
     for (index, (gross, net)) in ticks {
         let slot = mapping(i64::from(*index), 5);
@@ -238,14 +241,17 @@ fn write_pool(vm: &mut Vm, at: Address, pool: &Pool, ticks: &BTreeMap<i32, (u128
             at,
             slot,
             U256::from(*gross) | U256::from(net.cast_unsigned()) << 128,
-        );
-        vm.set_storage(at, slot + uint!(3_U256), U256::ONE << 248);
+        )
+        .unwrap();
+        vm.set_storage(at, slot + uint!(3_U256), U256::ONE << 248)
+            .unwrap();
         let compressed = index / pool.spacing;
         let bit = usize::try_from(compressed & 255).unwrap();
         *words.entry(compressed >> 8).or_default() |= U256::ONE << bit;
     }
     for (word, bits) in words {
-        vm.set_storage(at, mapping(i64::from(word), 6), bits);
+        vm.set_storage(at, mapping(i64::from(word), 6), bits)
+            .unwrap();
     }
 }
 
