@@ -20,6 +20,7 @@ repository = "https://github.com/Anish2804/hypermesh"
 publish = false
 
 [workspace.dependencies]
+hm-evm-sim = { path = "crates/hm-evm-sim" }
 hm-types = { path = "crates/hm-types" }
 hm-telemetry = { path = "crates/hm-telemetry" }
 hm-stream = { path = "pipeline/kafka" }
@@ -61,6 +62,7 @@ prost = "=0.14.6"
 prost-build = "=0.14.6"
 protox = "0.10"
 rdkafka = "=0.40.0"
+revm = { version = "=43.0.3", default-features = false, features = ["std"] }
 redis = { version = "=1.8.5", features = ["connection-manager", "script", "tokio-comp"] }
 sqlx = { version = "=0.9.1", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio"] }
 
@@ -78,6 +80,42 @@ expect_used = "warn"
 # Small debug info keeps the dev-laptop link step and target/ size down.
 [profile.dev]
 debug = "line-tables-only"
+
+# The differential tests run millions of EVM instructions.
+[profile.dev.package.revm]
+opt-level = 3
+[profile.dev.package.revm-bytecode]
+opt-level = 3
+[profile.dev.package.revm-context]
+opt-level = 3
+[profile.dev.package.revm-context-interface]
+opt-level = 3
+[profile.dev.package.revm-database]
+opt-level = 3
+[profile.dev.package.revm-database-interface]
+opt-level = 3
+[profile.dev.package.revm-handler]
+opt-level = 3
+[profile.dev.package.revm-inspector]
+opt-level = 3
+[profile.dev.package.revm-interpreter]
+opt-level = 3
+[profile.dev.package.revm-precompile]
+opt-level = 3
+[profile.dev.package.revm-primitives]
+opt-level = 3
+[profile.dev.package.revm-state]
+opt-level = 3
+[profile.dev.package.keccak]
+opt-level = 3
+[profile.dev.package.sha3]
+opt-level = 3
+[profile.dev.package.ruint]
+opt-level = 3
+[profile.dev.package.alloy-primitives]
+opt-level = 3
+[profile.dev.package.hm-evm-sim]
+opt-level = 3
 
 [profile.release]
 lto = "thin"
