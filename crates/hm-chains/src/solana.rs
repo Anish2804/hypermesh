@@ -58,7 +58,8 @@ impl SolanaRpc {
         }
     }
 
-    async fn call(&self, method: &str, params: Value) -> Result<Value> {
+    /// Calls a JSON-RPC method.
+    pub async fn call(&self, method: &str, params: Value) -> Result<Value> {
         let body = json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params});
         let send = self
             .http
@@ -179,17 +180,24 @@ impl SolanaReader {
         Pubkey::find_program_address(&seeds, &self.program).0
     }
 
-    /// The finalized fill, if any.
-    pub async fn observe(&self, intent_id: B256, solver: Address) -> Result<Option<ObservedFill>> {
-        let address = self.record_address(intent_id, solver);
-        let Some(account) = self.rpc.account(&address, "finalized").await? else {
+    /// The finalized fill record at `address`, if there is one.
+    pub async fn record(&self, address: &Pubkey) -> Result<Option<ObservedFill>> {
+        let Some(account) = self.rpc.account(address, "finalized").await? else {
             return Ok(None);
         };
         // Lamports can be sent to the address before the fill; only the program creates a record.
         if account.owner != self.program {
             return Ok(None);
         }
-        let fill = parse_record(&account.data, address)?;
+        parse_record(&account.data, *address).map(Some)
+    }
+
+    /// The finalized fill, if any.
+    pub async fn observe(&self, intent_id: B256, solver: Address) -> Result<Option<ObservedFill>> {
+        let address = self.record_address(intent_id, solver);
+        let Some(fill) = self.record(&address).await? else {
+            return Ok(None);
+        };
         if (fill.intent_id, fill.solver) != (intent_id, solver) {
             return Err(ChainError::Data(format!(
                 "record {address} has another key"
@@ -199,7 +207,8 @@ impl SolanaReader {
     }
 }
 
-fn discriminator(name: &str) -> [u8; 8] {
+/// First eight bytes of the hash that Anchor puts before accounts, events and instruction data.
+pub fn discriminator(name: &str) -> [u8; 8] {
     let mut out = [0; 8];
     out.copy_from_slice(&Sha256::digest(name.as_bytes())[..8]);
     out

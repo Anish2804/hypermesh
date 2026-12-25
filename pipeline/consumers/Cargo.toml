@@ -1,6 +1,6 @@
 [package]
 name = "hm-consumers"
-description = "Kafka sinks: TimescaleDB, Redis and the dead-letter handler (idempotent upserts)."
+description = "Kafka sinks: TimescaleDB (with dead letters) and Redis, each with its position stored next to its data."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,7 +8,28 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[lib]
+name = "hm_consumers"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hm-sink"
+path = "src/main.rs"
+
 [lints]
 workspace = true
 
 [dependencies]
+alloy.workspace = true
+clap.workspace = true
+futures.workspace = true
+hm-stream.workspace = true
+hm-telemetry.workspace = true
+metrics.workspace = true
+rdkafka.workspace = true
+redis.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true

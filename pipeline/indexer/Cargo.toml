@@ -8,7 +8,35 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[lib]
+name = "hm_indexer"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hm-indexer"
+path = "src/main.rs"
+
 [lints]
 workspace = true
 
 [dependencies]
+alloy = { workspace = true, features = ["json", "network", "provider-http", "reqwest-rustls-tls", "rpc-types-eth", "sol-types"] }
+bs58.workspace = true
+clap.workspace = true
+futures.workspace = true
+hm-chains.workspace = true
+hm-stream.workspace = true
+hm-telemetry.workspace = true
+hm-types.workspace = true
+metrics.workspace = true
+rdkafka.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+solana-pubkey.workspace = true
+sui-rpc.workspace = true
+sui-sdk-types.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+bcs.workspace = true
+tonic.workspace = true

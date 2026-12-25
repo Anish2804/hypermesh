@@ -2,7 +2,7 @@
 #
 # Profiles (compose them: `docker compose --profile lite --profile data up -d`):
 #   lite  - default for `make up`: TimescaleDB, Redis, Anvil (fork if ETH_RPC_URL is set)
-#   data  - Kafka (KRaft, single node)                          [needed from Phase 6]
+#   data  - Kafka (KRaft, single node) and schema registry       [needed from Phase 6]
 #   sui   - Sui localnet with faucet                            [needed from Phase 3]
 #   full  - everything above
 # Solana localnet runs natively (`make svm-up`): there is no official Agave
@@ -29,6 +29,7 @@ services:
       NO_TS_TUNE: "true" # tuned explicitly below for a shared 8 GB dev box
     command: >
       postgres -c shared_buffers=128MB -c max_connections=60
+      -c track_commit_timestamp=on
       -c shared_preload_libraries=timescaledb -c timescaledb.telemetry_level=off
     ports: ["127.0.0.1:${HM_PG_PORT:-18432}:5432"]
     volumes:
@@ -43,11 +44,12 @@ services:
     logging: *logging
     restart: unless-stopped
 
+  # The sink bounds what it stores itself. Eviction would silently remove parts of its state.
   redis:
     image: redis:8.12.2-alpine
     container_name: hm-redis
     profiles: [lite, full]
-    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction", "--save", "", "--appendonly", "no"]
     ports: ["127.0.0.1:${HM_REDIS_PORT:-18379}:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -116,6 +118,30 @@ services:
       timeout: 10s
       retries: 20
     mem_limit: 900m
+    logging: *logging
+    restart: unless-stopped
+
+  schema-registry:
+    image: ghcr.io/aiven-open/karapace:6.2.4
+    container_name: hm-schema-registry
+    profiles: [data, full]
+    command: ["python3", "-m", "karapace"]
+    depends_on: { kafka: { condition: service_healthy } }
+    environment:
+      KARAPACE_KARAPACE_REGISTRY: "true"
+      KARAPACE_BOOTSTRAP_URI: hm-kafka:19092
+      KARAPACE_HOST: 0.0.0.0
+      KARAPACE_PORT: "8081"
+      KARAPACE_ADVERTISED_HOSTNAME: hm-schema-registry
+      KARAPACE_LOG_LEVEL: WARNING
+      KARAPACE_WAITING_TIME_BEFORE_ACTING_AS_MASTER_MS: "500"
+    ports: ["127.0.0.1:${HM_REGISTRY_PORT:-18085}:8081"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/subjects >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    mem_limit: 384m
     logging: *logging
     restart: unless-stopped
 

@@ -2,8 +2,10 @@
 resolver = "3"
 members = [
     "crates/*",
+    "pipeline/kafka",
     "pipeline/indexer",
     "pipeline/consumers",
+    "pipeline/e2e",
     "services/api",
 ]
 # Anchor (Solana) has its own workspace and SBF toolchain.
@@ -19,6 +21,9 @@ publish = false
 
 [workspace.dependencies]
 hm-types = { path = "crates/hm-types" }
+hm-telemetry = { path = "crates/hm-telemetry" }
+hm-stream = { path = "pipeline/kafka" }
+hm-e2e = { path = "crates/hm-e2e" }
 hm-chains = { path = "crates/hm-chains" }
 hm-attester = { path = "crates/hm-attester" }
 hm-relayer = { path = "crates/hm-relayer" }
@@ -48,6 +53,16 @@ sui-transaction-builder = "=0.5.0"
 base64 = "0.22"
 bcs = "0.1.6"
 bincode = "1.3"
+bs58 = "0.5"
+metrics = "0.25"
+metrics-exporter-prometheus = { version = "0.19", default-features = false, features = ["http-listener"] }
+proptest = "=1.12.0"
+prost = "=0.14.6"
+prost-build = "=0.14.6"
+protox = "0.10"
+rdkafka = "=0.40.0"
+redis = { version = "=1.8.5", features = ["connection-manager", "script", "tokio-comp"] }
+sqlx = { version = "=0.9.1", default-features = false, features = ["json", "macros", "migrate", "postgres", "runtime-tokio"] }
 
 [workspace.lints.rust]
 unsafe_code = "deny"          # crates that need unsafe (hot path) opt out locally with an ADR
