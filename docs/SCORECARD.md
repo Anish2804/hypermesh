@@ -40,10 +40,10 @@ Last updated: 2026-12-25 (Phase 8).
 | LL-7 | Engine | Differential pool-math cases matching on-chain (v2/v3) | ≥ 10,000, exact | ≥ 10,000 v2 quotes and ≥ 10,800 v3 swaps (4 fee tiers) compared with mainnet pool bytecode in revm, 0 differences; the tests enforce these minimums | CI | 2026-12-25 | [rust-ci run 51813163608](https://github.com/Anish2804/hypermesh/actions/runs/51813163608), `hm-evm-sim` test `differential` | measured |
 | LL-8 | Engine | Detector precision/recall vs brute-force oracle | measured | 0 invented, 0 missed; 747 opportunities in 962 states of 5 pools (recorded mainnet blocks, before gas, most states mid-block) | CI | 2026-12-25 | [rust-ci run 51813163608](https://github.com/Anish2804/hypermesh/actions/runs/51813163608), `hm-strategies` test `replay` | measured |
 | BT-1 | Backtester | Replay throughput, single thread | ≥ 1M events/s | 262M events/s on 21 days of trades and swaps (most only change a price); 19M events/s on live data with order book changes | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 8 | measured |
-| BT-2 | Backtester | Determinism: identical hash across runs | ≥ 10 runs | – | – | – | – | not yet measured |
-| BT-3 | Backtester | C++ vs Python reference match | within tolerance | – | – | – | – | not yet measured |
-| BT-4 | Backtester | Sanitizers (ASan/UBSan/TSan) | clean | – | – | – | – | not yet measured |
-| BT-5 | Backtester | Core line coverage | ≥ 85% | – | – | – | – | not yet measured |
+| BT-2 | Backtester | Determinism: identical hash across runs | ≥ 10 runs | 10 runs on 1 to 4 threads give identical reports, equal to the one in the repository (8,569,272 real events, 60 settings) | CI | 2026-12-25 | [cpp-ci run 51822397170](https://github.com/Anish2804/hypermesh/actions/runs/51822397170), job `backtest` | measured |
+| BT-3 | Backtester | C++ vs Python reference match | within tolerance | every fill identical (22,252 fills: 3 real days × 4 settings), 13 statistics within 1e-9; Rust paper engine identical on all 21 days | CI | 2026-12-25 | [cpp-ci run 51822397170](https://github.com/Anish2804/hypermesh/actions/runs/51822397170), job `backtest` | measured |
+| BT-4 | Backtester | Sanitizers (ASan/UBSan/TSan) | clean | clean: ASan + UBSan and TSan, each with GCC and Clang, 26 tests | CI | 2026-12-25 | [cpp-ci run 51822397170](https://github.com/Anish2804/hypermesh/actions/runs/51822397170), jobs `build-test` | measured |
+| BT-5 | Backtester | Core line coverage | ≥ 85% | 96% of lines (406 of 421), backtester headers | CI | 2026-12-25 | [cpp-ci run 51822397170](https://github.com/Anish2804/hypermesh/actions/runs/51822397170), job `coverage` | measured |
 | DP-1 | Pipeline | Sustained ingest throughput | ≥ 50k events/s | 37k events/s Kafka → TimescaleDB, one stream, 1M SEED events | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | missed (see BENCHMARKS.md) |
 | DP-2 | Pipeline | Chain event → TimescaleDB p95 | < 500 ms | p50 24 ms, p95 41 ms, max 157 ms (300 blocks, block mined → SQL commit, 20 ms polling, local chain) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
 | DP-3 | Pipeline | Chain event → Redis p95 | < 100 ms | p50 20 ms, p95 33 ms, max 150 ms (same 300 blocks, block mined → Redis write) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
@@ -155,3 +155,14 @@ Only DP-4 and DP-5 are published; the others are latency and load numbers from t
 + | LL-8 | Detector vs brute force | 0 invented, 0 missed | CI | measured |
 ```
 Only LL-5, LL-7 and LL-8 are published. Profits are not listed: they are simulated and before gas.
+
+### Phase 8 (2026-12-25)
+```diff
+- | BT-1..BT-5 | Backtester | – | not yet measured |
++ | BT-1 | Replay throughput, single thread | 262M events/s trades, 19M with order book | dev laptop | measured |
++ | BT-2 | Determinism | 10 identical runs | CI | measured |
++ | BT-3 | C++ vs Python | fills identical, statistics within 1e-9 | CI | measured |
++ | BT-4 | Sanitizers | clean | CI | measured |
++ | BT-5 | Core line coverage | 96% | CI | measured |
+```
+BT-1 is not published. The strategy's result (no trade out of sample) is in docs/research/cex-dex-arbitrage.md.

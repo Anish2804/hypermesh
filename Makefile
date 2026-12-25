@@ -125,7 +125,7 @@ test-web: ## Web unit tests
 
 # ---------------------------------------------------------------- metrics
 DEST ?= solana
-.PHONY: scorecard secrets bench e2e pipeline chaos train backtest deploy
+.PHONY: scorecard secrets bench e2e pipeline searcher paper chaos train backtest deploy
 scorecard: ## Regenerate the README "By the numbers" table from docs/SCORECARD.md
 	python3 scripts/scorecard.py
 
@@ -152,7 +152,7 @@ pipeline: up-pipeline ## Pipeline run with reorgs and crashes, audited against a
 	forge build --root contracts/evm
 	./scripts/pipeline.sh
 
-chaos train backtest deploy: ## Implemented in later phases (see docs/PLAN.md)
+chaos train deploy: ## Implemented in later phases (see docs/PLAN.md)
 	@echo "'make $@' is not implemented yet: it arrives in the phase listed in docs/PLAN.md." >&2; exit 2
 
 .PHONY: clean
