@@ -7,7 +7,7 @@
 - `Status`: `not yet measured` · `measured` · `missed (see BENCHMARKS.md)` · `n/a yet`.
 - Every measured row links its evidence (CI run, report file, or BENCHMARKS.md section).
 
-Last updated: 2026-12-24 (Phase 5).
+Last updated: 2026-12-25 (Phase 6).
 
 <!-- scorecard:table:start -->
 | ID | Area | Metric | Target | Measured | Source | Date | Evidence | Status |
@@ -44,13 +44,13 @@ Last updated: 2026-12-24 (Phase 5).
 | BT-3 | Backtester | C++ vs Python reference match | within tolerance | – | – | – | – | not yet measured |
 | BT-4 | Backtester | Sanitizers (ASan/UBSan/TSan) | clean | – | – | – | – | not yet measured |
 | BT-5 | Backtester | Core line coverage | ≥ 85% | – | – | – | – | not yet measured |
-| DP-1 | Pipeline | Sustained ingest throughput | ≥ 50k events/s | – | – | – | – | not yet measured |
-| DP-2 | Pipeline | Chain event → TimescaleDB p95 | < 500 ms | – | – | – | – | not yet measured |
-| DP-3 | Pipeline | Chain event → Redis p95 | < 100 ms | – | – | – | – | not yet measured |
+| DP-1 | Pipeline | Sustained ingest throughput | ≥ 50k events/s | 37k events/s Kafka → TimescaleDB, one stream, 1M SEED events | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | missed (see BENCHMARKS.md) |
+| DP-2 | Pipeline | Chain event → TimescaleDB p95 | < 500 ms | p50 24 ms, p95 41 ms, max 157 ms (300 blocks, block mined → SQL commit, 20 ms polling, local chain) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
+| DP-3 | Pipeline | Chain event → Redis p95 | < 100 ms | p50 20 ms, p95 33 ms, max 150 ms (same 300 blocks, block mined → Redis write) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
 | DP-4 | Pipeline | Reorg replay duplicates / gaps | 0 / 0 | – | – | – | – | not yet measured |
 | DP-5 | Pipeline | Consumer crash/resume loss | 0 | – | – | – | – | not yet measured |
-| DP-6 | Pipeline | Dashboard query p95 (continuous aggregates) | < 100 ms | – | – | – | – | not yet measured |
-| DP-7 | Pipeline | Backfill speed (blocks or slots/s) | measured | – | – | – | – | not yet measured |
+| DP-6 | Pipeline | Dashboard query p95 (continuous aggregates) | < 100 ms | p50 0.9 ms, p95 2.0 ms (200 runs, one week by hour, 1M SEED events) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
+| DP-7 | Pipeline | Backfill speed (blocks or slots/s) | measured | 490 blocks/s on Sepolia (4,853 blocks in 9.9 s through a free public RPC) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
 | ML-1 | ML | Slippage model vs baseline (held-out window) | reported honestly | – | – | – | – | not yet measured |
 | ML-2 | ML | Gas-spike classifier vs baseline (AUC/Brier/calibration) | reported honestly | – | – | – | – | not yet measured |
 | ML-3 | ML | Liquidation-cascade indicator vs baseline | reported honestly | – | – | – | – | not yet measured |
@@ -128,3 +128,16 @@ Measured in the same step, on Sepolia, Solana devnet and Sui testnet (`dev lapto
 + | XC-2 | Intent→settlement latency p50/p95, EVM→Sui (testnet) | 84 s / 132 s, n = 10 | dev laptop | measured |
 ```
 Times are Sepolia block timestamps, so they are multiples of its 12 s block time.
+
+### Phase 6 (2026-12-25)
+```diff
+- | DP-1..DP-7 | Pipeline | – | not yet measured |
++ | DP-1 | Sustained ingest throughput | 37k events/s, target 50k | dev laptop | missed |
++ | DP-2 | Chain event → TimescaleDB p95 | 41 ms | dev laptop | measured |
++ | DP-3 | Chain event → Redis p95 | 33 ms | dev laptop | measured |
++ | DP-4 | Reorg replay duplicates / gaps | 0 / 0 | CI | measured |
++ | DP-5 | Consumer crash/resume loss | 0 | CI | measured |
++ | DP-6 | Dashboard query p95 | 2.0 ms | dev laptop | measured |
++ | DP-7 | Backfill speed | 490 blocks/s (Sepolia) | dev laptop | measured |
+```
+Only DP-4 and DP-5 are published; the others are latency and load numbers from the laptop.

@@ -10,7 +10,7 @@ pub mod solana;
 pub mod sui;
 
 use std::future::Future;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use futures::StreamExt;
 use futures::future::try_join_all;
@@ -347,10 +347,19 @@ impl<'a, S: Source> Session<'a, S> {
     }
 
     async fn follow(&mut self, poll: Duration) -> Result<()> {
+        let (start, from) = (Instant::now(), self.links.tip().map(|t| t.0));
+        let mut behind = true;
         loop {
             match self.source.next(self.links.tip()).await {
                 Ok(Step::Blocks(blocks)) if !blocks.is_empty() => self.extend(blocks).await?,
-                Ok(Step::Blocks(_) | Step::Idle) => tokio::time::sleep(poll).await,
+                Ok(Step::Blocks(_) | Step::Idle) => {
+                    if std::mem::take(&mut behind) {
+                        let to = self.links.tip().map(|t| t.0);
+                        let (chain, elapsed) = (self.source.chain(), start.elapsed());
+                        tracing::info!(chain, ?from, ?to, ?elapsed, "caught up");
+                    }
+                    tokio::time::sleep(poll).await;
+                }
                 Ok(Step::Reorg) => match self.reorg().await {
                     Err(IndexerError::Chain(error)) => self.failed(&error).await,
                     other => other?,
@@ -392,11 +401,14 @@ impl<'a, S: Source> Session<'a, S> {
     }
 }
 
-/// Runs `calls` a few at a time and keeps their order.
+/// Runs `calls`, `parallel` at a time, and returns their results in order up to the first failure. An
+/// error only if the first call fails: a node that refuses some requests must not undo the progress
+/// made between them.
 ///
 /// Not an `async fn`: the iterator must be gone before the first await, or its closure's lifetimes
 /// keep the caller's future from being `Send`.
-pub(crate) fn ordered<T, F>(
+pub(crate) fn progress<T, F>(
+    parallel: usize,
     calls: impl IntoIterator<Item = F>,
 ) -> impl Future<Output = std::result::Result<Vec<T>, ChainError>>
 where
@@ -404,10 +416,46 @@ where
 {
     let calls: Vec<F> = calls.into_iter().collect();
     async move {
-        let results: Vec<_> = futures::stream::iter(calls).buffered(6).collect().await;
-        results.into_iter().collect()
+        let mut results = std::pin::pin!(futures::stream::iter(calls).buffered(parallel));
+        let mut done = Vec::new();
+        while let Some(result) = results.next().await {
+            match result {
+                Ok(value) => done.push(value),
+                Err(error) if done.is_empty() => return Err(error),
+                Err(error) => {
+                    tracing::debug!(%error, done = done.len(), "keeping what was read");
+                    break;
+                }
+            }
+        }
+        Ok(done)
     }
 }
 
 /// For chains read at finality: empty blocks are only published this often, to move the tip.
 pub(crate) const HEARTBEAT_MS: u64 = 10_000;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_failure_keeps_the_results_before_it_and_no_later_ones() {
+        let call = |n: u32, bad: u32| async move {
+            if n == bad {
+                Err(ChainError::Rpc("429".into()))
+            } else {
+                Ok(n)
+            }
+        };
+        for parallel in [1, 6] {
+            let done = progress(parallel, (0..9).map(|n| call(n, 4))).await;
+            assert_eq!(done.ok(), Some(vec![0, 1, 2, 3]));
+            assert!(
+                progress(parallel, (0..9).map(|n| call(n, 0)))
+                    .await
+                    .is_err()
+            );
+        }
+    }
+}

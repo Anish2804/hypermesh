@@ -12,12 +12,13 @@ MEV and quant engine and a real-time multi-chain data and ML pipeline.**
 [![web](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/web-ci.yml)
 [![security](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml/badge.svg)](https://github.com/Anish2804/hypermesh/actions/workflows/security.yml)
 
-> **Status: Phase 5 of 12 complete.** An intent opened on an EVM chain is filled on Solana or Sui, attested
+> **Status: Phase 6 of 12 complete.** An intent opened on an EVM chain is filled on Solana or Sui, attested
 > by a 2-of-3 committee and settled, refunded or slashed, with crashing services and a lying attester in the loop.
 > The settlement path is deployed on **testnets only** (Sepolia, Solana devnet, Sui testnet; addresses in
 > [deployments/testnet.json](deployments/testnet.json)), with test tokens and a single operator running all services.
 > Flash arbitrage and liquidation contracts are tested on recorded mainnet state and deployed nowhere.
-> The engine, data pipeline and full console are *planned*, not built yet. See [docs/PLAN.md](docs/PLAN.md) and [how fills are verified](docs/specs/fills.md).
+> A reorg-safe pipeline indexes all three chains into TimescaleDB and Redis and is audited against the chain in CI.
+> The engine and full console are *planned*, not built yet. See [docs/PLAN.md](docs/PLAN.md) and [how fills are verified](docs/specs/fills.md).
 
 ## What it will do
 1. A user signs a cross-chain swap **intent** (EIP-712) on an EVM chain; funds are escrowed.

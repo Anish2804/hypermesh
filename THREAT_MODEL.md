@@ -24,8 +24,8 @@ origin chain; external RPC / CEX feeds ↔ ingest; Kafka ↔ sinks; API ↔ brow
 | T10 | Hook permission misconfiguration | Elevation | v4 hooks | Address-bit permission checks in tests | unit | 5 |
 | T11 | Solana missing signer / owner / account confusion / arbitrary CPI / init front-running | Spoofing, Elevation | Solana programs | Typed Anchor accounts (owner + discriminator), PDA seeds with stored bumps, `has_one`/address constraints, token mint/owner constraints, `Program<T>` CPI targets, upgrade-authority-gated init, duplicate-mutable rejection | ✅ per-account checklist docs/security/solana-account-validation.md, each row mapped to a negative test (60 LiteSVM tests + model-based fuzz) | 2 |
 | T12 | Move capability leak | Elevation | Sui modules | Capabilities without `store`/`copy`; one-time witness patterns | negative tests + prover specs | 3 |
-| T13 | Reorg-driven double processing | Tampering | Indexer / sinks | Confirmation depth, reorg control events, idempotent keyed upserts | reorg replay suite | 6 |
-| T14 | Kafka poison messages | DoS | Consumers | Schema validation, DLQ with replay tooling | DLQ test | 6 |
+| T13 | Reorg-driven double processing | Tampering | Indexer / sinks | Linked blocks, rollback messages, position stored with the data | ✅ `hm-pipeline-e2e`: reorgs up to 40 blocks with crashes, audited against the chain | 6 |
+| T14 | Kafka poison messages | DoS | Consumers | Schema and content checks shared by all readers, `dead_letters`, gap alarm and `--rewind-to` | ✅ `hm-pipeline-e2e`: bad and lost messages | 6 |
 | T15 | RPC / node failure or lying RPC | DoS, Tampering | Ingest, attesters | Multiple endpoints, finality checks, health gating | chaos tests | 4, 11 |
 | T16 | Searcher key compromise | Info disclosure | Executor | Fork/test funds only; chain-id allowlist (ADR-0001); keys only in .env | unit test for allowlist | 7 |
 | T17 | ML data poisoning / drift | Tampering | ML | Input validation, drift monitor, fallback to baseline | drift alert test | 9 |

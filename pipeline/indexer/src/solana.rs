@@ -15,7 +15,7 @@ use hm_types::ObservedFill;
 use serde_json::{Value, json};
 use solana_pubkey::Pubkey;
 
-use crate::{Found, HEARTBEAT_MS, Source, Step, ordered};
+use crate::{Found, HEARTBEAT_MS, Source, Step, progress};
 
 /// Page size of `getSignaturesForAddress`, its maximum.
 const PAGE: usize = 1_000;
@@ -211,7 +211,8 @@ impl Source for SolanaSource {
             return Ok(Step::Idle);
         }
         slots.entry(head).or_default();
-        let blocks = ordered(slots.iter().map(|(slot, sigs)| self.found(*slot, sigs))).await?;
+        // One at a time: public nodes limit each method to a few calls per second.
+        let blocks = progress(1, slots.iter().map(|(slot, sigs)| self.found(*slot, sigs))).await?;
         self.published.store(now, Ordering::Relaxed);
         Ok(Step::Blocks(blocks))
     }

@@ -13,11 +13,13 @@ use hm_stream::proto;
 use hm_stream::proto::event::Body;
 use hm_types::IntentEscrow::IntentEscrowEvents as Escrow;
 
-use crate::{Found, Source, Step, ordered};
+use crate::{Found, Source, Step, progress};
 
 /// Blocks this close to the head are read one by one and by hash, so that a reorg or a lagging node
 /// can't produce a mixture. Older ones are read as ranges.
 const NEAR_HEAD: u64 = 32;
+/// Requests at a time.
+const PARALLEL: usize = 6;
 /// Blocks per step near the head.
 const BATCH: u64 = 24;
 
@@ -122,7 +124,7 @@ impl EvmSource {
 
     async fn near_head(&self, tip: Option<(u64, Hash)>, from: u64, head: u64) -> Result<Step> {
         let to = head.min(from + BATCH - 1);
-        let blocks = ordered((from..=to).map(|number| self.block(number))).await?;
+        let blocks = progress(PARALLEL, (from..=to).map(|number| self.block(number))).await?;
         let mut parent = tip.map(|(_, hash)| hash);
         let mut found = Vec::new();
         for block in blocks {
@@ -177,7 +179,7 @@ impl EvmSource {
                 self.found(&header, logs)
             }
         });
-        Ok(Step::Blocks(ordered(blocks).await?))
+        Ok(Step::Blocks(progress(PARALLEL, blocks).await?))
     }
 }
 

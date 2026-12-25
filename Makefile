@@ -17,16 +17,20 @@ help: ## Show this help
 	@grep -hE '^[a-zA-Z0-9_.-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-16s\033[0m %s\n",$$1,$$2}'
 
 # ---------------------------------------------------------------- stack
-.PHONY: up up-data up-sui up-full down ps logs smoke svm-up svm-down
+.PHONY: up up-data up-pipeline up-sui up-full down ps logs smoke svm-up svm-down
 up: ## Start the LITE stack (timescaledb, redis, anvil) and wait until healthy
 	@$(PREFLIGHT) "make up"
 	$(COMPOSE) --profile lite up -d --wait
 	@./scripts/smoke.sh lite
 
-up-data: ## Add Kafka (KRaft) to the running stack
+up-data: ## Add Kafka (KRaft) and the schema registry to the running stack
 	@$(PREFLIGHT) "make up-data"
 	$(COMPOSE) --profile data up -d --wait
 	@./scripts/smoke.sh data
+
+up-pipeline: ## Start only what the data pipeline needs (timescaledb, redis, kafka, schema registry)
+	@$(PREFLIGHT) "make up-pipeline"
+	$(COMPOSE) up -d --wait timescaledb redis kafka schema-registry
 
 up-sui: ## Add a Sui localnet (with faucet)
 	@$(PREFLIGHT) "make up-sui"
@@ -114,7 +118,7 @@ test-web: ## Web unit tests
 
 # ---------------------------------------------------------------- metrics
 DEST ?= solana
-.PHONY: scorecard secrets bench e2e chaos train backtest deploy
+.PHONY: scorecard secrets bench e2e pipeline chaos train backtest deploy
 scorecard: ## Regenerate the README "By the numbers" table from docs/SCORECARD.md
 	python3 scripts/scorecard.py
 
@@ -130,6 +134,11 @@ e2e: ## Cross-chain E2E on local chains, DEST=solana (default) or sui
 	forge build --root contracts/evm
 	@if [ "$(DEST)" = sui ]; then cd contracts/sui && sui move build; fi
 	./scripts/e2e.sh $(DEST)
+
+pipeline: up-pipeline ## Pipeline run with reorgs and crashes, audited against a local chain (HM_PROFILE=release for load)
+	cargo build $(if $(filter release,$(HM_PROFILE)),--release) -p hm-indexer -p hm-consumers -p hm-pipeline-e2e
+	forge build --root contracts/evm
+	./scripts/pipeline.sh
 
 chaos train backtest deploy: ## Implemented in later phases (see docs/PLAN.md)
 	@echo "'make $@' is not implemented yet: it arrives in the phase listed in docs/PLAN.md." >&2; exit 2

@@ -20,7 +20,7 @@ use sui_rpc::proto::sui::rpc::v2::{
 use sui_sdk_types::{Address as SuiAddress, Digest};
 
 use crate::solana::filled;
-use crate::{Found, HEARTBEAT_MS, Source, Step, ordered};
+use crate::{Found, HEARTBEAT_MS, Source, Step, progress};
 
 /// BCS layout of `intent_filler::IntentFilled`.
 #[derive(Debug, Deserialize)]
@@ -212,7 +212,7 @@ impl Source for SuiSource {
             checkpoints.entry(number).or_default().push(event);
         }
         checkpoints.entry(head).or_default();
-        let blocks = ordered(checkpoints.iter().map(|(n, e)| self.found(*n, e))).await?;
+        let blocks = progress(6, checkpoints.iter().map(|(n, e)| self.found(*n, e))).await?;
         self.published.store(now, Ordering::Relaxed);
         Ok(Step::Blocks(blocks))
     }
