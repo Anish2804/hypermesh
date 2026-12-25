@@ -95,5 +95,6 @@ TimescaleDB and the chain on one 8 GB laptop (WSL2).
 - **Throughput:** debug builds reached 43k to 50k in shorter or other runs, and the release build isn't faster, so the limit is
   the single database writer (two indexes, JSON) and not our code. `COPY` instead of `unnest` or one writer per chain
   would be the next steps. Real load is far lower: the busiest stream here has about 100 events a day.
+- **On the CI runner** (shared, 2M events, also not published): 61k events/s, block → TimescaleDB p95 32 ms, → Redis p95 27 ms.
 - **One run each,** not the five the methodology asks for, so treat these as an order of magnitude.
 

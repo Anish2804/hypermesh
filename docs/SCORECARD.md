@@ -47,8 +47,8 @@ Last updated: 2026-12-25 (Phase 6).
 | DP-1 | Pipeline | Sustained ingest throughput | ≥ 50k events/s | 37k events/s Kafka → TimescaleDB, one stream, 1M SEED events | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | missed (see BENCHMARKS.md) |
 | DP-2 | Pipeline | Chain event → TimescaleDB p95 | < 500 ms | p50 24 ms, p95 41 ms, max 157 ms (300 blocks, block mined → SQL commit, 20 ms polling, local chain) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
 | DP-3 | Pipeline | Chain event → Redis p95 | < 100 ms | p50 20 ms, p95 33 ms, max 150 ms (same 300 blocks, block mined → Redis write) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
-| DP-4 | Pipeline | Reorg replay duplicates / gaps | 0 / 0 | – | – | – | – | not yet measured |
-| DP-5 | Pipeline | Consumer crash/resume loss | 0 | – | – | – | – | not yet measured |
+| DP-4 | Pipeline | Reorg replay duplicates / gaps | 0 / 0 | 0 / 0 after 120 reorgs of depth 1 to 40 (local chain, 1504 events and 1075 intents compared with the node in both stores) | CI | 2026-12-25 | [e2e run 51794132546](https://github.com/Anish2804/hypermesh/actions/runs/51794132546) (pipeline job) | measured |
+| DP-5 | Pipeline | Consumer crash/resume loss | 0 | 0 lost over 88 `SIGKILL`s of indexer and sinks, same run | CI | 2026-12-25 | [e2e run 51794132546](https://github.com/Anish2804/hypermesh/actions/runs/51794132546) (pipeline job) | measured |
 | DP-6 | Pipeline | Dashboard query p95 (continuous aggregates) | < 100 ms | p50 0.9 ms, p95 2.0 ms (200 runs, one week by hour, 1M SEED events) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
 | DP-7 | Pipeline | Backfill speed (blocks or slots/s) | measured | 490 blocks/s on Sepolia (4,853 blocks in 9.9 s through a free public RPC) | dev laptop | 2026-12-25 | BENCHMARKS.md, Phase 6 | measured |
 | ML-1 | ML | Slippage model vs baseline (held-out window) | reported honestly | – | – | – | – | not yet measured |
