@@ -12,3 +12,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy.workspace = true
+hm-evm-sim.workspace = true
+hm-normalizer.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

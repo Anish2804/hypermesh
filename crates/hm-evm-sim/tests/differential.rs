@@ -212,9 +212,10 @@ fn pool(case: &Case, fee: u32, spacing: i32) -> (Pool, BTreeMap<i32, (u128, i128
         liquidity,
         ticks: ticks
             .iter()
-            .map(|(index, (_, net))| Tick {
+            .map(|(index, (gross, net))| Tick {
                 index: *index,
                 net: *net,
+                gross: *gross,
             })
             .collect(),
         known: (-MAX_TICK, MAX_TICK),

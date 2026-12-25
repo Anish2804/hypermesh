@@ -12,3 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+alloy = { workspace = true, features = ["sol-types"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

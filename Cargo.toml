@@ -21,6 +21,8 @@ publish = false
 
 [workspace.dependencies]
 hm-evm-sim = { path = "crates/hm-evm-sim" }
+hm-normalizer = { path = "crates/hm-normalizer" }
+hm-strategies = { path = "crates/hm-strategies" }
 hm-types = { path = "crates/hm-types" }
 hm-telemetry = { path = "crates/hm-telemetry" }
 hm-stream = { path = "pipeline/kafka" }
@@ -115,6 +117,10 @@ opt-level = 3
 [profile.dev.package.alloy-primitives]
 opt-level = 3
 [profile.dev.package.hm-evm-sim]
+opt-level = 3
+[profile.dev.package.hm-normalizer]
+opt-level = 3
+[profile.dev.package.hm-strategies]
 opt-level = 3
 
 [profile.release]

@@ -143,6 +143,8 @@ pub struct Tick {
     pub index: i32,
     /// Liquidity added when the price crosses it upwards.
     pub net: i128,
+    /// Liquidity of all positions that end here. The tick exists while it isn't zero.
+    pub gross: u128,
 }
 
 /// A pool's state.
