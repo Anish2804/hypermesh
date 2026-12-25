@@ -19,7 +19,8 @@ use solana_transaction::Transaction;
 const PROGRAM: &str = "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C";
 /// sha256("global:swap_base_input")[..8]
 const SWAP_BASE_INPUT: [u8; 8] = [143, 190, 90, 218, 196, 30, 51, 222];
-const CASES: u32 = 10_000;
+/// Almost half of the random cases are swaps that the program refuses.
+const CASES: u32 = 20_000;
 
 fn key(text: &str) -> Pubkey {
     Pubkey::from_str(text).unwrap()
@@ -219,5 +220,7 @@ fn raydium_quotes_match_the_mainnet_program() {
         })
         .unwrap();
     println!("{} swaps, {} refused by both", swapped.get(), refused.get());
-    assert!(swapped.get() > refused.get());
+    if std::env::var("RAYDIUM_CASES").is_err() {
+        assert!(swapped.get() >= 10_000);
+    }
 }

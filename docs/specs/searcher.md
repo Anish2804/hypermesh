@@ -37,8 +37,8 @@ only on blocks that exist and never subscribes to pending transactions.
 ## How it is checked
 | Check | Against | Where |
 |---|---|---|
-| 12,000 v2 quotes and 12,000 v3 swaps, random pools, 4 fee tiers | bytecode of the mainnet pools in revm | `hm-evm-sim/tests` |
-| 10,000 Raydium swaps, random balances and fees | the mainnet program in LiteSVM | `contracts/solana/tests` |
+| At least 10,000 v2 quotes and 10,800 v3 swaps, random pools, 4 fee tiers | bytecode of the mainnet pools in revm | `hm-evm-sim/tests` |
+| At least 10,000 Raydium swaps, random balances and fees, plus the cases it refuses | the mainnet program in LiteSVM | `contracts/solana/tests` |
 | State after 100 real blocks of logs (962 updates) | the chain's state, every tick | `hm-strategies/tests` |
 | Every decision in those blocks | brute force over about 150 sizes per pool pair | `hm-strategies/tests` |
 | Whole path, two reorgs, database | the node | `scripts/searcher.sh` |

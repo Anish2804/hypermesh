@@ -82,7 +82,8 @@ fn v2_quotes_are_the_most_the_pair_pays() {
         magnitude(110),
         any::<bool>(),
     );
-    runner(CASES)
+    let compared = Cell::new(0u32);
+    runner(CASES * 3 / 2)
         .run(
             &strategy,
             |(reserve0, reserve1, amount_in, zero_for_one)| {
@@ -125,9 +126,10 @@ fn v2_quotes_are_the_most_the_pair_pays() {
                     data.extend([0; 32]);
                     vm.call(CALLER, pair, data.into(), false).unwrap().success
                 };
-                // A pair doesn't pay zero, and never its whole reserve.
+                // A pair doesn't pay zero, and never its whole reserve. Such cases don't count.
                 if !out.is_zero() && out + U256::ONE < r_out {
                     prop_assert!(pays(out), "refused the quote {}", out);
+                    compared.set(compared.get() + 1);
                 }
                 if out + U256::ONE < r_out {
                     prop_assert!(!pays(out + U256::ONE), "would pay more than {}", out);
@@ -136,6 +138,11 @@ fn v2_quotes_are_the_most_the_pair_pays() {
             },
         )
         .unwrap();
+    println!(
+        "{} quotes paid by the pair, one unit more refused",
+        compared.get()
+    );
+    assert!(compared.get() >= 10_000);
 }
 
 fn mapping(key: i64, slot: u64) -> U256 {
